@@ -120,7 +120,7 @@
           <span class="text">Exibindo próximos 14 dias.</span>
         </div>
  
-        <div id="faixa" class="position-relative w-100"
+        <div id="faixa" class="position-relative w-100 rounded rounded-lg"
             style="height:76px; background:linear-gradient(90deg,#ff232360 0 15.5%,#ffd43b60 15.5% 50%,#51cf6660 50% 100%)">
         </div>
  
@@ -134,78 +134,59 @@
 
       </div>
     </div>
- 
-    <div class="container container--3col g-0 mw-100">
+
+    <div class="container container--2col g-0 mw-100">
       <div class="card border-0">
-        <span class="title">Fila de relatórios</span>
-        <span class="text">Estouro previsto em até 14 dias</span>
- 
-        <div class="lista-rolagem" id="lista">
-          <div class="row g-0 lista-rolagem__cabecalho">
-            <div class="wrapper">
-              <span class="text">Radar</span>
-            </div>
- 
-            <div class="wrapper">
-              <span class="text">Componente</span>
-            </div>
- 
-            <div class="wrapper">
-              <span class="text">Dias</span>
-            </div>
-          </div>
- 
-          <div class="row g-0" role="button">
-            <div class="wrapper">
-              <span class="text text--bold">–</span>
-            </div>
- 
-            <div class="wrapper">
-              <span class="text text--bold">–</span>
-            </div>
- 
-            <div class="wrapper">
-              <span class="text text--bold">–</span>
-            </div>
+        <span class="title">Enviar aviso ao gerente</span>
+        <span class="text">Mensagem pré-definida. Edite antes de enviar, se necessário.</span>
+
+        <div class="wrapper" style="margin-top:12px;">
+          <label class="small">Mensagem</label>
+          <textarea id="msg-aviso" class="form-control" rows="5">Se o radar {RADAR} continuar assumindo esse comportamento em {DIAS} dias, será aplicado o parâmetro {PARAMETRO}.</textarea>
+        </div>
+
+        <div class="row g-0 row-space-beteween" style="margin-top:8px;">
+          <div class="wrapper">
+            <button id="enviar-aviso" class="button button--activate">Enviar</button>
           </div>
         </div>
       </div>
- 
-      <div class="card card--grande border-0">
+
+      <div class="card border-0" id="indicador-detalhe">
         <div class="row g-0 row-space-beteween">
           <div class="wrapper">
             <span class="title" id="titulo">–</span>
             <span class="text" id="subtitulo">–</span>
           </div>
- 
+
           <div class="row g-0 w-auto align-items-center">
             <span class="badge text-bg-secondary w-auto" id="badgeSev">–</span>
             <a class="button button--activate text-decoration-none w-auto" id="btnRadar" href="#">Ver no radar</a>
           </div>
         </div>
- 
-        <div class="container container--4col g-0 mw-100">
-          <div class="card card--escuro">
-            <span class="text">Dias até o limite</span>
-            <span class="text text--bold fs-4" id="kDias">–</span>
-          </div>
- 
-          <div class="card card--escuro">
+
+        <div class="container container--2col g-0 mw-100">
+          <div class="card card--escuro text-center" style="padding:14px;">
             <span class="text">Data prevista</span>
-            <span class="text text--bold fs-4" id="kData">–</span>
+            <div class="text--bold fs-5" id="kData">–</div>
           </div>
- 
-          <div class="card card--escuro">
+
+          <div class="card card--escuro text-center" style="padding:14px;">
             <span class="text">Crescimento por dia</span>
-            <span class="text text--bold fs-4" id="kTaxa">–</span>
+            <div class="text--bold fs-5" id="kTaxa">–</div>
           </div>
- 
-          <div class="card card--escuro">
-            <span class="text">Confiança da previsão</span>
-            <span class="text text--bold fs-4" id="kR2">–</span>
+
+          <div class="card card--escuro text-center" style="padding:14px;">
+            <span class="text">Confiança (R²)</span>
+            <div class="text--bold fs-5" id="kR2">–</div>
+          </div>
+
+          <div class="card card--escuro text-center" style="padding:14px;">
+            <span class="text">Valor do parâmetro</span>
+            <div class="text--bold fs-5" id="kParam">–</div>
           </div>
         </div>
- 
+
         <div id="aviso"></div>
       </div>
     </div>
