@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Strong Eye - Gerenciamento de Radares</title>
     <link rel="icon" href="../assets/icon/logo.png" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <link rel="stylesheet" href="../css/style-dashboard.css">
@@ -85,6 +85,15 @@
             border-radius: 5px;
         }
 
+        .radar-status-alerta {
+            color: #F5A524;
+            background-color: #50402F31;
+            font-size: 12px;
+            align-self: center;
+            padding: 3px 8px;
+            border-radius: 5px;
+        }
+
         .radar-status-offline {
             color: #C84042;
             background-color: #502F2F31;
@@ -93,10 +102,14 @@
             padding: 3px 8px;
             border-radius: 5px;
         }
+
+        #modal-editar-radar {
+            left: 260px;
+        }
     </style>
 </head>
 
-<body style="display: flex; flex-direction: row;" onload="renderizarRadares(dados_radares);">
+<body style="display: flex; flex-direction: row;" onload="iniciar();">
     <!-- menu para mobile -->
     <div class="modal-overlay" id="modal-menu">
         <div class="modal-main">
@@ -151,235 +164,305 @@
         </div>
     </div>
 
-    <!-- modal informações de cada radar de forma única -->
+    <div class="modal-overlay" style="align-items: center; justify-content: center; z-index: 1001;" id="modal-editar-radar">
+        <div class="card" style="width: 550px; gap: 15px;">
+            <span class="title">Editando: RADAR 012</span>
+            <div class="row" style="align-items: center;">
+                <span class="text">Qual componente deseja alterar?</span>
+
+                <div class="wrapper-input">
+                    <select>
+                        <option>Escolha uma opção...</option>
+                        <option>CPU</option>
+                        <option>RAM</option>
+                        <option>Disco</option>
+                        <option>Rede</option>
+
+                    </select>
+                    <i class="fa-solid fa-angle-down"></i>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="wrapper">
+                <span class="text">Valor de leitura para abertura de chamados:</span>
+                <span class="text text--light">O valor definido será a leitura máxima para o envio de um email com forma
+                    de atenção</span>
+                <span class="text text--bold">Valor: <span id="ex-slider-val">50</span>%</span>
+                <input id="ex-slider" type="range" min="0" max="100" value="50" style="width:100%;margin-top:8px;"
+                    oninput="document.getElementById('ex-slider-val').textContent=this.value">
+            </div>
+
+            <div class="wrapper">
+                <span class="text">Valor de leitura para alertas:</span>
+                <span class="text text--light">O valor definido será a leitura máxima para a geração de um alerta</span>
+                <span class="text text--bold">Valor: <span id="ex-slider-val">50</span>%</span>
+                <input id="ex-slider" type="range" min="0" max="100" value="50" style="width:100%;margin-top:8px;"
+                    oninput="document.getElementById('ex-slider-val').textContent=this.value">
+            </div>
+
+            <div class="wrapper">
+                <span class="text">Deseja parar a telemetria desse componente?</span>
+                <button class="button button--danger hv-inverter"><i class="fa-solid fa-trash"></i> Excluir</button>
+            </div>
+            
+            <div class="row">
+                <button class="button button--danger hv-inverter" style="flex: 1;">
+                    <i class="fa-solid fa-x"></i> Cancelar
+                </button>
+                <button class="button button--confirm hv-inverter" style="flex: 1;">
+                    <i class="fa-solid fa-check"></i> Confirmar
+                </button>
+            </div>
+
+        </div>
+        <style>
+            /* Slider visual: usa variáveis do :root --color-primary e --color-text-muted */
+            #ex-slider {
+                -webkit-appearance: none;
+                appearance: none;
+                height: 10px;
+                background: linear-gradient(90deg, var(--color-primary) 50%, var(--color-text-muted) 50%);
+                border-radius: 8px;
+                outline: none;
+                padding: 0;
+            }
+
+            /* WebKit filled track and unfilled track handling via background-size updated with JS */
+            #ex-slider::-webkit-slider-runnable-track {
+                height: 10px;
+                border-radius: 8px;
+            }
+
+            #ex-slider::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: var(--color-primary);
+                box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.06);
+                margin-top: -4px;
+                /* center thumb on track */
+                cursor: pointer;
+            }
+
+            /* Firefox */
+            #ex-slider::-moz-range-track {
+                height: 10px;
+                border-radius: 8px;
+                background: #4a5568;
+            }
+
+            #ex-slider::-moz-range-progress {
+                height: 10px;
+                border-radius: 8px;
+                background: var(--color-primary);
+            }
+
+            #ex-slider::-moz-range-thumb {
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: var(--color-primary);
+                border: none;
+                cursor: pointer;
+            }
+
+            /* Update background fill dynamically */
+        </style>
+        <script>
+            (function () {
+                const s = document.getElementById('ex-slider');
+                function update() {
+                    const pct = (s.value - s.min) / (s.max - s.min) * 100;
+                    s.style.background = `linear-gradient(90deg, var(--color-primary) ${pct}%, var(--color-text-muted) ${pct}%)`;
+                }
+                s.addEventListener('input', update);
+                update();
+            })();
+        </script>
+    </div>
+    </div>
+
+    <!-- modal com as informações de cada radar -->
     <div class="modal-overlay" id="modal-radar">
         <div class="modal-main">
             <div class="row row-space-beteween">
-            <span class="title" id="modal-radar-nome">RAD-025 <span class="text" id="radar-endereco">BE43BB34-2DC7-A2A8-214E-706979AD14D2</span></span>
-                
+                <div style="display: flex; gap: 15px;">
+                    <span class="title" id="modal-radar-nome">-</span>
+                    <button class="button button--activate hv-elevar" onclick="toggleModal('modal-editar-radar')"><i
+                            class="fa-solid fa-wrench"></i> Edita Parâmetrosr</button>
+                </div>
                 <span class="modal-overlay-fechar" onclick="fecharModalRadar()"><i class="fa-solid fa-x"></i></span>
             </div>
 
             <div class="card card--escuro">
                 <div class="row">
-                    <div class="wrapper" id="ram">
+                    <div class="wrapper">
                         <span class="text text--bold">Modelo:</span>
-                        <span class="text text--bold" id="radar-valor-ram">Doppler</span>
+                        <span class="text text--bold" id="modal-radar-modelo">-</span>
                     </div>
 
-                    <div class="wrapper" id="ram">
+                    <div class="wrapper">
                         <span class="text text--bold">Endereço:</span>
-                        <span class="text text--bold" id="radar-valor-ram">Rodovia
-                            Castello Branco, km 18</span>
+                        <span class="text text--bold" id="modal-radar-endereco">-</span>
                     </div>
 
-                    <div class="wrapper" id="ram">
+                    <div class="wrapper">
                         <span class="text text--bold">Tempo ativo:</span>
-                        <span class="text text--bold" id="radar-valor-ram">41 d 06
-                            h</span>
+                        <span class="text text--bold" id="modal-radar-tempo-ativo">-</span>
                     </div>
 
-                    <div class="wrapper" id="ram">
+                    <div class="wrapper">
                         <span class="text text--bold">Última leitura:</span>
-                        <span class="text text--bold" id="radar-valor-ram">Há 10s</span>
+                        <span class="text text--bold" id="modal-radar-ultima">-</span>
                     </div>
                 </div>
             </div>
 
-            <!-- card de componentes -->
-            <div class="container container--4col" id="asd">
-                <div class="card card--escuro">
+            <!-- cards de componentes -->
+            <div class="container container--4col">
+                <div class="card card--escuro" data-componente="cpu">
                     <div class="row row-space-beteween">
-                        <span class="title" id="radar-nome-1">CPU:</span>
-                        <div class="radar-status-online" id="radar-status-1">Online</div>
+                        <span class="title">CPU:</span>
+                        <div class="radar-status-online" data-campo="status">Online</div>
                     </div>
 
                     <div class="radar-chart-rosca">
                         <canvas id="cpu-chart-rosca"></canvas>
-                        <span class="radar-chart-rosca-valor" id="radar-valor-ram-2">20%</span>
+                        <span class="radar-chart-rosca-valor" data-campo="valor">-</span>
                     </div>
 
                     <div class="row row-space-beteween">
-                        <span class="text text--light" id="radar-ultima-leitura-3">Média:
-                            10%</span>
-                        <span class="text text--light"
-                            id="radar-ultima-leitura-3">Mediana: 10%</span>
+                        <span class="text text--light" data-campo="media">Média: -</span>
+                        <span class="text text--light" data-campo="mediana">Mediana: -</span>
                     </div>
                 </div>
 
-                <div class="card card--escuro">
+                <div class="card card--escuro" data-componente="ram">
                     <div class="row row-space-beteween">
-                        <span class="title" id="radar-nome-2">RAM:</span>
-                        <div class="radar-status-online" id="radar-status-2">Online</div>
+                        <span class="title">RAM:</span>
+                        <div class="radar-status-online" data-campo="status">Online</div>
                     </div>
 
                     <div class="radar-chart-rosca">
                         <canvas id="ram-chart-rosca"></canvas>
-                        <span class="radar-chart-rosca-valor" id="radar-valor-ram-2">20%</span>
+                        <span class="radar-chart-rosca-valor" data-campo="valor">-</span>
                     </div>
 
                     <div class="row row-space-beteween">
-                        <span class="text text--light" id="radar-ultima-leitura-3">Média:
-                            10%</span>
-                        <span class="text text--light"
-                            id="radar-ultima-leitura-3">Mediana: 10%</span>
+                        <span class="text text--light" data-campo="media">Média: -</span>
+                        <span class="text text--light" data-campo="mediana">Mediana: -</span>
                     </div>
                 </div>
 
-                <div class="card card--escuro">
+                <div class="card card--escuro" data-componente="disco">
                     <div class="row row-space-beteween">
-                        <span class="title" id="radar-nome-2">Disco:</span>
-                        <div class="radar-status-online" id="radar-status-2">Online</div>
+                        <span class="title">Disco:</span>
+                        <div class="radar-status-online" data-campo="status">Online</div>
                     </div>
 
                     <div class="radar-chart-rosca">
                         <canvas id="disco-chart-rosca"></canvas>
-                        <span class="radar-chart-rosca-valor" id="radar-valor-ram-2">20%</span>
+                        <span class="radar-chart-rosca-valor" data-campo="valor">-</span>
                     </div>
 
                     <div class="row row-space-beteween">
-                        <span class="text text--light" id="radar-ultima-leitura-3">Média:
-                            10%</span>
-                        <span class="text text--light"
-                            id="radar-ultima-leitura-3">Mediana: 10%</span>
+                        <span class="text text--light" data-campo="media">Média: -</span>
+                        <span class="text text--light" data-campo="mediana">Mediana: -</span>
                     </div>
                 </div>
 
-                <div class="card card--escuro">
+                <div class="card card--escuro" data-componente="rede">
                     <div class="row row-space-beteween">
-                        <span class="title" id="radar-nome-3">Rede:</span>
-                        <div class="radar-status-online" id="radar-status-3">Online</div>
+                        <span class="title">Rede:</span>
+                        <div class="radar-status-online" data-campo="status">Online</div>
                     </div>
 
                     <div class="radar-chart-rosca">
                         <canvas id="rede-chart-rosca"></canvas>
-                        <span class="radar-chart-rosca-valor" id="radar-valor-ram-2">20%</span>
+                        <span class="radar-chart-rosca-valor" data-campo="valor">-</span>
                     </div>
 
                     <div class="row row-space-beteween">
-                        <span class="text text--light" id="radar-ultima-leitura-3">Média:
-                            10%</span>
-                        <span class="text text--light"
-                            id="radar-ultima-leitura-3">Mediana: 10%</span>
+                        <span class="text text--light" data-campo="media">Média: -</span>
+                        <span class="text text--light" data-campo="mediana">Mediana: -</span>
                     </div>
                 </div>
             </div>
 
-            <div class="container container--4col container--preencher" id="asd">
-                <div class="card card--escuro card--grande">
-                    <div class="row row-space-beteween">
-                        <span class="title" id="radar-nome-1">Leituras (%):</span>
-                        <div class="radar-legenda" id="radar-leituras-legend"></div>
-                    </div>
-
-                    <!-- gráfico de linha -->
-                    <div class="container-chart"><canvas id="leituras-chart-linha"></canvas></div>
+            <div class="card card--escuro card--grande">
+                <div class="row row-space-beteween">
+                    <span class="title">Leituras (%):</span>
+                    <div class="radar-legenda" id="radar-leituras-legend"></div>
                 </div>
 
-                <div class="card card--escuro">
-                    <div class="row row-space-beteween">
-                        <span class="title" id="radar-nome-2">RAM:</span>
-                        <div class="radar-status-online" id="radar-status-2">Online</div>
-                    </div>
-
-                    <div class="row" id="radar-componentes-2">
-                        <div class="wrapper" id="radar-ram-2">
-                            <span class="text text--bold">Ultima leitura:</span>
-                            <span class="text text--bold"
-                                id="radar-valor-ram-2">20%</span>
-                        </div>
-                    </div>
-
-                    <div class="row row-space-beteween">
-                        <span class="text text--light" id="radar-ultima-leitura-3">Média:
-                            10%</span>
-                        <span class="text text--light"
-                            id="radar-ultima-leitura-3">Mediana: 10%</span>
-                    </div>
-                </div>
+                <!-- gráfico de linha -->
+                <div class="container-chart"><canvas id="leituras-chart-linha"></canvas></div>
             </div>
         </div>
     </div>
 
     <div class="modal-main modal-main--escuro">
         <div class="row row-space-beteween">
-            <span class="title">Gerenciamento de Radares</span>
-
+            <div style="display: flex; gap: 15px;">
+                <span class="title">Gerenciamento de Radares</span>
+            </div>
             <div class="row">
                 <div class="wrapper-input">
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <input type="text" placeholder="Buscar..." id="input-buscar-radar">
                 </div>
-                <button class="menu-sidebar button" onclick="abrirModalMenu()">Menu</button>
+                <button class="menu-sidebar button" onclick="toggleModal('modal-menu')">Menu</button>
             </div>
         </div>
 
         <span class="text" style="color: #ffffff;">
-            <span id="radares-total">10</span> cadastrados ·
-            <span id="radares-online">9</span> online ·
-            <span id="radares-alerta">5</span> alerta ·
-            <span id="radares-offline">5</span> offline
+            <span id="radares-total">0</span> cadastrados ·
+            <span id="radares-online">0</span> online ·
+            <span id="radares-alerta">0</span> alerta ·
+            <span id="radares-offline">0</span> offline
         </span>
 
         <div class="divider"></div>
 
-        <div class="row" style="gap: 15px;">
+        <div class="row" id="filtros" style="gap: 15px;">
             <button id="button-radares-total" class="button button--activate">Todos</button>
             <button id="button-radares-online" class="button">Online</button>
             <button id="button-radares-alerta" class="button">Atenção</button>
             <button id="button-radares-offline" class="button">Offline</button>
         </div>
 
-        <div class="container" id="container-cards">
-            <!-- <div class="card">
-                <div class="row row-space-beteween">
-                    <span class="title" id="radar-nome">RAD-001</span>
-                    <div class="radar-status-online" id="radar-status">Online</div>
-                </div>
-
-                <span class="text" id="radar-endereco">Av. dos Bandeirantes, km 3</span>
-
-                <div class="row" id="row-radar-componentes">
-                    <div class="wrapper" id="cpu">
-                        <span class="text text--bold">CPU:</span>
-                        <span class="text text--bold" id="radar-valor-cpu">10%</span>
-                        <div class="radar-chart"><canvas id="radar-chart-cpu"></canvas></div>
-                    </div>
-
-                    <div class="wrapper" id="ram">
-                        <span class="text text--bold">RAM:</span>
-                        <span class="text text--bold" id="radar-valor-ram">20%</span>
-                        <div class="radar-chart"><canvas id="radar-chart-ram"></canvas></div>
-                    </div>
-
-                    <div class="wrapper" id="disco">
-                        <span class="text text--bold">DISCO:</span>
-                        <span class="text text--bold" id="radar-valor-disco">30%</span>
-                        <div class="radar-chart"><canvas id="radar-chart-disco"></canvas></div>
-                    </div>
-
-                    <div class="wrapper" id="rede">
-                        <span class="text text--bold">REDE:</span>
-                        <span class="text text--bold" id="radar-valor-rede">40%</span>
-                        <div class="radar-chart"><canvas id="radar-chart-rede"></canvas></div>
-                    </div>
-                </div>
-                <span class="text text--light" id="radar-ultima-leitura">Ultima leitura: 10.09.2026</span>
-            </div> -->
-        </div>
+        <div class="container" id="container-cards"></div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="dados.js"></script>
-
     <script>
-        function criarMeiaRosca(canvasID, valor, max = 100) {
+        /* ============================================================
+           CONSTANTES E UTILITÁRIOS
+           ============================================================ */
+        const CORES = { cpu: '#1578FA', ram: '#40C84F', disco: '#F5A524', rede: '#C84042' };
+        const NOMES = { cpu: 'CPU', ram: 'RAM', disco: 'Disco', rede: 'Rede' };
+
+        const modalCharts = {};
+
+        function toggleModal(id) {
+            document.getElementById(id).classList.toggle("aberto");
+        }
+
+        const temLeitura = (valor) => valor !== undefined && valor !== null;
+        const fmt = (v) => (v === null || v === undefined) ? '-' : `${Math.round(v * 10) / 10}%`;
+        const classeStatus = (status) => `radar-status-${String(status ?? 'offline').toLowerCase()}`;
+
+        function criarMeiaRosca(canvasID, valor, cor = '#1578FA', max = 100) {
             return new Chart(document.getElementById(canvasID), {
                 type: 'doughnut',
                 data: {
                     datasets: [{
                         data: [valor, max - valor],
-                        backgroundColor: ['#1578FA', '#4a5568'],
+                        backgroundColor: [cor, '#4a5568'],
                         borderWidth: 0
                     }]
                 },
@@ -391,43 +474,6 @@
                     aspectRatio: 2,
                     plugins: {
                         legend: { display: false }
-                    }
-                }
-            });
-        }
-
-        function criarLinhaSimples(canvasID, labels, valores) {
-            return new Chart(document.getElementById(canvasID), {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: valores,
-                        borderColor: '#1578FA',
-                        backgroundColor: '#1578FA1a',
-                        fill: true,
-                        borderWidth: 2,
-                        tension: 0.35,
-                        pointRadius: 0,
-                        pointHoverRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: {
-                            ticks: { color: '#8a97ad' },
-                            grid: { display: false }
-                        },
-                        y: {
-                            min: 0,
-                            max: 100,
-                            ticks: { color: '#8a97ad', callback: (v) => v + '%' },
-                            grid: { color: '#2a2f3a' }
-                        }
                     }
                 }
             });
@@ -500,7 +546,6 @@
             return chart;
         }
 
-
         function criarBarra(canvasID, valor, max = 100) {
             return new Chart(document.getElementById(canvasID), {
                 type: "bar",
@@ -528,6 +573,13 @@
                     }
                 }
             });
+        }
+
+        function atualizarContadores(dados) {
+            document.getElementById("radares-total").textContent = dados.length;
+            document.getElementById("radares-online").textContent = dados.filter(r => r.status === "Online").length;
+            document.getElementById("radares-alerta").textContent = dados.filter(r => r.status === "Alerta").length;
+            document.getElementById("radares-offline").textContent = dados.filter(r => r.status === "Offline").length;
         }
 
         function renderizarRadares(dados) {
@@ -575,7 +627,7 @@
                 }
 
                 container.insertAdjacentHTML("beforeend", `
-                    <div class="card" onclick="abrirModalRadar(${dados[i]['id']})">
+                    <div class="card hv-elevar" onclick="abrirModalRadar(${dados[i]['id']})">
                         <div class="row row-space-beteween">
                             <span class="title" id="radar-nome">${dados[i]['nome']}</span>
                                 <div class="radar-status-${dados[i]['status'].toLowerCase()}" id="radar-status">${dados[i]['status']}</div>
@@ -612,82 +664,108 @@
         }
 
         function buscarRadar(termo, tipoBusca, dados) {
-            let encontrados = [];
-            for (let i = 0; i < dados.length; i++) {
-                if (dados[i][tipoBusca].toLowerCase().includes(termo.toLowerCase())) {
-                    encontrados.push(dados[i])
-                }
-            }
-            return renderizarRadares(encontrados);
+            const encontrados = dados.filter(r =>
+                String(r[tipoBusca]).toLowerCase().includes(termo.toLowerCase())
+            );
+            renderizarRadares(encontrados);
         }
 
-        let timer;
-        document.querySelector('#input-buscar-radar').oninput = (e) => {
-            document.querySelector('.button--activate')?.classList.remove('button--activate');
-            e.target.classList.add('button--activate');
-            timer = clearTimeout(timer) || setTimeout(() => {
-                buscarRadar(e.target.value, "nome", dados_radares)
-            }, 50);
-        };
-
-        document.querySelector('#button-radares-total').onclick = (e) => {
-            document.querySelector('.button--activate')?.classList.remove('button--activate');
-            e.target.classList.add('button--activate');
-            timer = clearTimeout(timer) || setTimeout(() => {
-                renderizarRadares(dados_radares)
-            }, 50);
-        };
-
-        document.querySelector('#button-radares-online').onclick = (e) => {
-            document.querySelector('.button--activate')?.classList.remove('button--activate');
-            e.target.classList.add('button--activate');
-            timer = clearTimeout(timer) || setTimeout(() => {
-                buscarRadar('online', 'status', dados_radares)
-            }, 50);
-        };
-
-        document.querySelector('#button-radares-offline').onclick = (e) => {
-            document.querySelector('.button--activate')?.classList.remove('button--activate');
-            e.target.classList.add('button--activate');
-            timer = clearTimeout(timer) || setTimeout(() => {
-                buscarRadar('offline', 'status', dados_radares)
-            }, 50);
-        };
-
         function abrirModalRadar(id) {
-            alert(`Você está acessando o radar: ${id}`)
+            const radar = dados_radares.find(r => r.id === id);
+            if (!radar) return;
+
             document.getElementById("modal-radar").classList.add("aberto");
+
+            // 2. informações gerais
+            document.getElementById("modal-radar-nome").textContent = radar.nome;
+            document.getElementById("modal-radar-modelo").textContent = radar.modelo;
+            document.getElementById("modal-radar-endereco").textContent = radar.endereco;
+            document.getElementById("modal-radar-tempo-ativo").textContent = radar.tempo_ativo;
+            document.getElementById("modal-radar-ultima").textContent = radar.ultima_leitura;
+
+            document.querySelectorAll('[data-componente]').forEach((card) => {
+                const comp = card.dataset.componente;
+                const atual = radar[comp];
+
+                modalCharts[comp]?.destroy();
+                delete modalCharts[comp];
+
+                if (!temLeitura(atual)) {
+                    card.style.display = 'none';
+                    return;
+                }
+                card.style.display = '';
+
+                const info = radar.componentes?.[comp] ?? {};
+
+                card.querySelector('[data-campo="valor"]').textContent = fmt(atual);
+                card.querySelector('[data-campo="media"]').textContent = `Média: ${fmt(info.media)}`;
+                card.querySelector('[data-campo="mediana"]').textContent = `Mediana: ${fmt(info.mediana)}`;
+
+                const status = card.querySelector('[data-campo="status"]');
+                status.textContent = info.status ?? '-';
+                status.className = classeStatus(info.status);
+
+                modalCharts[comp] = criarMeiaRosca(`${comp}-chart-rosca`, atual, CORES[comp]);
+            });
+
+            const series = Object.keys(radar.leituras ?? {})
+                .filter((comp) => temLeitura(radar[comp]))
+                .map((comp) => ({
+                    nome: NOMES[comp] ?? comp,
+                    valores: radar.leituras[comp],
+                    cor: CORES[comp] ?? '#8a97ad'
+                }));
+
+            modalCharts.linha?.destroy();
+            modalCharts.linha = criarLinhasMultiplas("leituras-chart-linha", "radar-leituras-legend", horarios, series);
         }
 
         function fecharModalRadar() {
             document.getElementById("modal-radar").classList.remove("aberto");
         }
 
-        function abrirModalMenu(id) {
-            document.getElementById("modal-menu").classList.add("aberto");
+        function ativarBotao(botao) {
+            document.querySelectorAll('#filtros .button')
+                .forEach(b => b.classList.remove('button--activate'));
+            if (botao) botao.classList.add('button--activate');
         }
 
-        function fecharModalMenu() {
-            document.getElementById("modal-menu").classList.remove("aberto");
+        let timer;
+        function agendar(fn) {
+            clearTimeout(timer);
+            timer = setTimeout(fn, 50);
         }
 
-        criarMeiaRosca("cpu-chart-rosca", 75);
-        criarMeiaRosca("ram-chart-rosca", 75);
-        criarMeiaRosca("disco-chart-rosca", 75);
-        criarMeiaRosca("rede-chart-rosca", 75);
+        document.querySelector('#input-buscar-radar').oninput = (e) => {
+            ativarBotao(null);
+            agendar(() => buscarRadar(e.target.value, "nome", dados_radares));
+        };
 
-        criarLinhasMultiplas(
-            "leituras-chart-linha",
-            "radar-leituras-legend",
-            ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25'],
-            [
-                { nome: 'CPU', valores: [10, 25, 18, 40, 35, 30], cor: '#1578FA' },
-                { nome: 'RAM', valores: [60, 62, 65, 64, 70, 68], cor: '#40C84F' },
-                { nome: 'Disco', valores: [30, 30, 31, 31, 32, 32], cor: '#F5A524' },
-                { nome: 'Rede', valores: [5, 40, 15, 60, 20, 35], cor: '#C84042' }
-            ]
-        );
+        document.querySelector('#button-radares-total').onclick = (e) => {
+            ativarBotao(e.target);
+            agendar(() => renderizarRadares(dados_radares));
+        };
 
+        document.querySelector('#button-radares-online').onclick = (e) => {
+            ativarBotao(e.target);
+            agendar(() => buscarRadar('online', 'status', dados_radares));
+        };
+
+        document.querySelector('#button-radares-alerta').onclick = (e) => {
+            ativarBotao(e.target);
+            agendar(() => buscarRadar('alerta', 'status', dados_radares));
+        };
+
+        document.querySelector('#button-radares-offline').onclick = (e) => {
+            ativarBotao(e.target);
+            agendar(() => buscarRadar('offline', 'status', dados_radares));
+        };
+
+        function iniciar() {
+            atualizarContadores(dados_radares);
+            renderizarRadares(dados_radares);
+        }
     </script>
 </body>
 
