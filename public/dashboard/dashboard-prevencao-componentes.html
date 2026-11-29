@@ -7,7 +7,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
  
-  <title>Strong Eye - Prevenção de componentes</title>
+  <title>Strong Eye - Prevenção da utilização de componentes</title>
  
   <script src="./js/sessao.js"></script>
  
@@ -43,7 +43,7 @@
         <div class="divider"></div>
         <a class="sidebar-label" href="./cadastro-usuario.html"><i class="fa-solid fa-users"></i> Cadastro de membros</a>
         <a class="sidebar-label" href="./cadastro-radar.html"><i class="fa-solid fa-layer-group"></i> Cadastro de radar</a>
-        <a class="sidebar-label sidebar-label--activate" href="./#"><i class="fa-solid fa-chart-simple"></i> Prevenção de componentes</a>
+        <a class="sidebar-label sidebar-label--activate" href="./#"><i class="fa-solid fa-chart-simple"></i> Prevenção da utilização de componentes</a>
       </div>
  
       <div class="wrapper-bottom">
@@ -64,7 +64,7 @@
       <div class="divider"></div>
       <a class="sidebar-label" href="./cadastro-usuario.html"><i class="fa-solid fa-users"></i> Cadastro de membros</a>
       <a class="sidebar-label" href="./cadastro-radar.html"><i class="fa-solid fa-layer-group"></i> Cadastro de radar</a>
-      <a class="sidebar-label sidebar-label--activate" href="./#"><i class="fa-solid fa-chart-simple"></i> Prevenção de componentes</a>
+      <a class="sidebar-label sidebar-label--activate" href="./#"><i class="fa-solid fa-chart-simple"></i> Prevenção da utilização de componentes</a>
     </div>
  
     <div class="wrapper-bottom">
@@ -80,7 +80,7 @@
  
   <div class="modal-main modal-main--escuro">
     <div class="row g-0 row-space-beteween">
-      <span class="title w-auto">Prevenção de componentes</span>
+      <span class="title w-auto">Prevenção da utilização de componentes</span>
       <button class="button menu-sidebar w-auto" type="button" onclick="toggleModal('modal-menu')"><i
           class="fa-solid fa-bars"></i></button>
     </div>
@@ -116,7 +116,7 @@
     <div class="container container--1col g-0 mw-100">
       <div class="card border-0">
         <div class="wrapper">
-          <span class="title">Faixa de prioridade de manutenção dos componentes</span>
+          <span class="title">Prazo estimado para ultrapassagem do parâmetro de alerta</span>
           <span class="text">Exibindo próximos 14 dias.</span>
         </div>
  
@@ -125,9 +125,20 @@
         </div>
  
         <div class="row g-0 row-space-beteween">
-          <span class="text w-auto">hoje</span>
-          <span class="text w-auto">7 dias</span>
-          <span class="text w-auto">14 dias</span>
+          <span class="text w-auto text-danger">02/12</span>
+          <span class="text w-auto text-danger">03/12</span>
+          <span class="text w-auto text-warning">04/12</span>
+          <span class="text w-auto text-warning">05/12</span>
+          <span class="text w-auto text-warning">06/12</span>
+          <span class="text w-auto text-warning">07/12</span>
+          <span class="text w-auto text-warning">08/12</span>
+          <span class="text w-auto text-success">09/12</span>
+          <span class="text w-auto text-success">10/12</span>
+          <span class="text w-auto text-success">11/12</span>
+          <span class="text w-auto text-success">12/12</span>
+          <span class="text w-auto text-success">13/12</span>
+          <span class="text w-auto text-success">14/12</span>
+          <span class="text w-auto text-success">14 dias</span>
         </div>
 
         <span class="text">Projeção para os próximos 14 dias, calculada com os últimos 3 dias de uso. Só se confirma se os radares mantiverem o mesmo comportamento.</span>
@@ -136,18 +147,16 @@
     </div>
 
     <div class="container container--2col g-0 mw-100">
-      <div class="card border-0">
-        <span class="title">Enviar aviso ao gerente</span>
-        <span class="text">Mensagem pré-definida. Edite antes de enviar, se necessário.</span>
-
-        <div class="wrapper" style="margin-top:12px;">
-          <label class="small">Mensagem</label>
-          <textarea id="msg-aviso" class="form-control" rows="5">Se o radar {RADAR} continuar assumindo esse comportamento em {DIAS} dias, será aplicado o parâmetro {PARAMETRO}.</textarea>
+      <div class="card border-0 d-flex flex-column gap-5">
+        <div class="row gap-3">
+          <span class="title">Gerar relatório em PDF</span>
+          <span class="text">O relatório gerado contém uma visualização em tabelas da previsão de cada componente do radar</span>
         </div>
+
 
         <div class="row g-0 row-space-beteween" style="margin-top:8px;">
           <div class="wrapper">
-            <button id="enviar-aviso" class="button button--activate">Enviar</button>
+            <button id="enviar-aviso" class="button button--activate" onclick="baixarRelatorio()"><i class="fa-solid fa-file-pdf me-2"></i>Realizar download do arquivo</button>
           </div>
         </div>
       </div>
@@ -177,7 +186,7 @@
           </div>
 
           <div class="card card--escuro text-center" style="padding:14px;">
-            <span class="text">Confiança (R²)</span>
+            <span class="text">Confiança da predição (R²)</span>
             <div class="text--bold fs-5" id="kR2">–</div>
           </div>
 

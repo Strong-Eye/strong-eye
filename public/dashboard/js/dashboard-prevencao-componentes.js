@@ -2,38 +2,114 @@ faixa = document.getElementById("faixa");
 
 var qtdSaudavel = 0, qtdAtencao = 0, qtdCritico = 0;
 
-let radares = [
-    {
-        nome: "Radar SP-01",
-        componente: "RAM",
-        valor: 0.7,
-        dataPrevista: "17/11/2026",
-        inclinacao: 0.12,
-        rquadrado: 0.91,
-        parametro: 80
-    },
-    {
-        nome: "Radar RJ-05",
-        componente: "CPU",
-        valor: 3.1,
-        dataPrevista: "19/11/2026",
-        inclinacao: 0.08,
-        rquadrado: 0.84,
-        parametro: 80
-    },
-    {
-        nome: "Radar SP-02",
-        componente: "Disco",
-        valor: 5.3,
-        dataPrevista: "19/11/2026",
-        inclinacao: 0.03,
-        rquadrado: 0.78,
-        parametro: 80
-    },
-]
+const URL_API = "https://hinb3hr6sb.execute-api.us-east-1.amazonaws.com/empresas/1";
+
+let radares = [];
+let nomes = {};
+
+var radarId = 1;
+var empresaId = sessionStorage.getItem("ID_EMPRESA");
 
 const largura = faixa.clientWidth;
 const parte = largura / 14;
+
+function formatarData(data) {
+    // a API manda 2026-12-02, aqui vira 02/12/2026
+    let partes = data.split("-");
+    return partes[2] + "/" + partes[1] + "/" + partes[0];
+}
+
+function criarRadar(idRadar, nome, componente, bloco) {
+    let previsoes = bloco.previsao;
+
+    // procura o primeiro dia em que a previsão passa do alerta
+    let indice = -1;
+    for(let i=0;i<previsoes.length;i++) {
+        if(previsoes[i].estourou_alerta === true) {
+            indice = i;
+            break;
+        }
+    }
+
+    let radar = {
+        id_radar: idRadar,
+        nome: nome,
+        componente: componente,
+        inclinacao: (previsoes[1].previsao - previsoes[0].previsao).toFixed(2),
+        rquadrado: bloco.confiabilidade * 100,
+        parametro: bloco.valor_alerta
+    };
+
+    if(indice === -1) {
+        // não estoura nos 14 dias: fica no fim da faixa
+        radar.valor = 14;
+        radar.dataPrevista = "Sem estouro previsto";
+    } else {
+        // valor = quantos dias faltam para estourar (0 = já no primeiro dia da previsão)
+        radar.valor = indice;
+        radar.dataPrevista = formatarData(previsoes[indice].data);
+    }
+
+    return radar;
+}
+
+function montarRadares(lista) {
+    let chaves = ["cpu", "ram", "disco"];
+    let nomesComponentes = ["CPU", "RAM", "Disco"];
+
+    for(let i=0;i<lista.length;i++) {
+        let nome = nomes[lista[i].id_radar];
+        if(!nome) {
+            nome = "Radar " + lista[i].id_radar;
+        }
+
+        // de cada radar fica só o componente que vai estourar primeiro
+        let maisProximo = null;
+
+        for(let j=0;j<chaves.length;j++) {
+            let bloco = lista[i][chaves[j]];
+            if(!bloco) {
+                continue;
+            }
+
+            let candidato = criarRadar(lista[i].id_radar, nome, nomesComponentes[j], bloco);
+            if(maisProximo === null || candidato.valor < maisProximo.valor) {
+                maisProximo = candidato;
+            }
+        }
+
+        if(maisProximo !== null) {
+            radares.push(maisProximo);
+        }
+    }
+}
+
+function carregarDados() {
+    fetch(URL_API + "/leitura")
+        .then(resposta => resposta.json())
+        .then(leitura => {
+            // o nome do radar vem do JSON de leitura (campo maquina)
+            for(let i=0;i<leitura.dados.length;i++) {
+                nomes[leitura.dados[i].id_radar] = leitura.dados[i].maquina;
+            }
+            return fetch(URL_API + "/previsao");
+        })
+        .then(resposta => resposta.json())
+        .then(previsao => {
+            montarRadares(previsao.dados);
+
+            if(radares.length > 0) {
+                exibirRadaresFaixa();
+                atualizarKPIs();
+            } else {
+                titulo.innerHTML = "Nenhum radar com previsão disponível";
+            }
+        })
+        .catch(erro => {
+            console.log(erro);
+            titulo.innerHTML = "Não foi possível carregar os dados";
+        });
+}
 
 function exibirRadaresFaixa() {
     for(let i=0;i<radares.length;i++) {
@@ -55,14 +131,18 @@ function exibirRadaresFaixa() {
 }
 
 function atualizarIndicadorRadarAtual(i) {
+    document.getElementById("enviar-aviso").innerHTML = `<i class="fa-solid fa-file-pdf me-2"></i>Realizar download do arquivo`;
+
+    radarId = radares[i].id_radar;
+
     titulo.innerHTML = radares[i].nome;
     subtitulo.innerHTML = `Exibindo informações do componente: ${radares[i].componente}`;
     badgeSev.innerText = radares[i].estado;
     atualizaBadge(i);
     kData.innerHTML = radares[i].dataPrevista;
-    kTaxa.innerHTML = radares[i].inclinacao;
-    kR2.innerHTML = radares[i].rquadrado;
-    kParam.innerHTML = radares[i].parametro;
+    kTaxa.innerHTML = radares[i].inclinacao  + "%";
+    kR2.innerHTML = radares[i].rquadrado  + "%";
+    kParam.innerHTML = radares[i].parametro  + "%";
 }
 
 function atualizaBadge(i) {
@@ -116,5 +196,43 @@ function atualizarKPIs() {
     kProximo.innerHTML = radares[encontrarRadarMaisCritico()].nome;
 }
 
-exibirRadaresFaixa();
-atualizarKPIs();
+
+async function baixarRelatorio() {
+    try {
+        document.getElementById("enviar-aviso").innerHTML = "Baixando arquivo...";
+
+        const resposta = await fetch(
+            `https://82aw3a5xre.execute-api.us-east-1.amazonaws.com/relatorios/empresas/${empresaId}/radares/${radarId}`,
+            {
+                method: "POST"
+            }
+        );
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao gerar relatório: " + resposta.status);
+        }
+
+        const pdf = await resposta.blob();
+        const url = URL.createObjectURL(pdf);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "relatorio.pdf";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        console.log("PDF recebido com sucesso!");
+        console.log("Tamanho:", pdf.size / 1024, "KB");
+
+        document.getElementById("enviar-aviso").innerHTML = "Arquivo baixado com sucesso!";
+    } catch (erro) {
+        console.error("Erro:", erro);
+        document.getElementById("enviar-aviso").innerHTML = "Não foi possível baixar o relatório.";
+    }
+}
+
+carregarDados();
