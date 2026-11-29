@@ -147,6 +147,30 @@ function buscarRadarPorUuid(req, res) {
   });
 }
 
+function buscarRadarPorId(req, res) {
+  var id = req.params.id;
+  var fkEmpresaUsuario = req.query.fkEmpresaUsuario;
+
+  if (!id || !fkEmpresaUsuario) {
+    return res.status(400).json({
+      error: "Informe o id do radar e da empresa."
+    });
+  }
+
+  radarModel.buscarRadarPorId(id, fkEmpresaUsuario).then((resultado) => {
+    if (resultado.length === 0) {
+      return res.status(404).json({
+        error: "Radar não encontrado."
+      });
+    }
+
+    res.status(200).json(resultado[0]);
+  }).catch(function (erro) {
+    console.log("Houve um erro ao buscar o radar: ", erro.sqlMessage);
+    res.status(500).json(erro.sqlMessage);
+  });
+}
+
 function cadastrarRadar(req, res) {
     var uuid = req.body.uuidServer;
     var modelo = req.body.modeloServer;
@@ -228,6 +252,7 @@ function cadastrarParametros(req, res) {
 
 module.exports = {
   buscarRadarPorUuid,
+  buscarRadarPorId,
   cadastrarRadar,
   buscarParametros,
   cadastrarParametros,

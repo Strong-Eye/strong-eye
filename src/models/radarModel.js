@@ -94,6 +94,14 @@ function buscarRadarPorUuid(uuid) {
     return database.executar(instrucaoSql, [uuid]);
 }
 
+function buscarRadarPorId(id, fk_empresa) {
+    var instrucaoSql = `
+        SELECT * FROM radares
+        WHERE id = ? AND fk_empresa = ?;
+    `;
+    return database.executar(instrucaoSql, [id, fk_empresa]);
+}
+
 function inserirRadar(fk_empresa, uuid, modelo) {
     console.log("ACESSEI O AVISO  MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function listar()");
     var instrucaoSql = `
@@ -137,6 +145,7 @@ module.exports = {
     buscarLongradouroPorCep,
     inserirLongradouro, 
     buscarRadarPorUuid, 
+    buscarRadarPorId,
     inserirRadar,
     inserirEnderecoRadar,
     buscarParametros,
