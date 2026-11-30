@@ -7,6 +7,7 @@
   <title>Dashboard do Radar</title>
   <link rel="stylesheet" href="../css/style-dashboard.css">
   <link rel="stylesheet" href="../css/previsao.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
 </head>
 <body>
 
@@ -21,11 +22,7 @@
             </div>
             <div class="divider"></div>
             <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i>Home</a>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
-            <a class="sidebar-label sidebar-label-activate" href="">
-                <i class="fa-solid fa-layer-group"></i>Gerenciamento de Radares
-            </a>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
+            <a class="sidebar-label sidebar-label--activate" href="./dashboard-prevencao-componentes.html"><i class="fa-solid fa-chart-simple"></i> Prevenção da utilização de componentes</a>
         </div>
 
         <div class="wrapper-bottom">
@@ -47,20 +44,15 @@
         <img src="../assets/icon/LOGO.png" alt="Logo Strong Eye">
         <div class="divider"></div>
         <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i>Home</a>
-        <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
-        <a class="sidebar-label sidebar-label--activate" href="">
-            <i class="fa-solid fa-layer-group"></i>
-            Gerenciamento de Radares
-        </a>
-        <a class="sidebar-label" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
+        <a class="sidebar-label sidebar-label--activate" href="./dashboard-prevencao-componentes.html"><i class="fa-solid fa-chart-simple"></i> Prevenção da utilização de componentes</a>
     </div>
 
     <div class="wrapper-bottom">
         <div class="sidebar-user-row">
             <i class="fa-solid fa-circle-user sidebar-user-icon"></i>
             <div class="wrapper">
-                <span class="text text--bold">Bruna Leal</span>
-                <span class="text text--light text--smallest">bruna.leal@strongeye.com</span>
+                <span class="text text--bold" id="span_nome">-</span>
+                <span class="text text--light text--smallest" id="span_email">-</span>
             </div>
             <i class="fa-solid fa-ellipsis-vertical"></i>
         </div>
@@ -320,6 +312,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="js/script_conta.js"></script>
 <script src="./js/dashboard-previsao.js"></script>
 
 </body>
