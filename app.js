@@ -1,3 +1,4 @@
+//var ambiente_processo = 'desenvolvimento';
 // var ambiente_processo = 'producao';
 var ambiente_processo = 'producao';
 
@@ -21,6 +22,7 @@ var medidasRouter = require("./src/routes/medidas");
 var aquariosRouter = require("./src/routes/aquarios");
 var empresasRouter = require("./src/routes/empresas");
 var radarRouter = require("./src/routes/radar");
+var dashboardLocalizacaoRouter = require("./src/routes/dashboard-localizacao")
 var incidentesRouter = require("./src/routes/incidentes");
 var codigoRouter = require("./src/routes/codigo");
 var previsaoRouter = require("./src/routes/previsao");
@@ -40,6 +42,7 @@ app.use("/aquarios", aquariosRouter);
 app.use("/empresas", empresasRouter);
 app.use("/radar", radarRouter);
 app.use("/codigo", codigoRouter);
+app.use("/dashboard-localizacao", dashboardLocalizacaoRouter);
 app.use("/incidentes", incidentesRouter);
 app.use("/previsao", previsaoRouter);
 app.use("/sla", slaRouter);
