@@ -21,6 +21,7 @@ var medidasRouter = require("./src/routes/medidas");
 var aquariosRouter = require("./src/routes/aquarios");
 var empresasRouter = require("./src/routes/empresas");
 var radarRouter = require("./src/routes/radar");
+var incidentesRouter = require("./src/routes/incidentes");
 var codigoRouter = require("./src/routes/codigo");
 var previsaoRouter = require("./src/routes/previsao");
 var slaRouter = require("./src/routes/sla");
@@ -39,8 +40,10 @@ app.use("/aquarios", aquariosRouter);
 app.use("/empresas", empresasRouter);
 app.use("/radar", radarRouter);
 app.use("/codigo", codigoRouter);
+app.use("/incidentes", incidentesRouter);
 app.use("/previsao", previsaoRouter);
 app.use("/sla", slaRouter);
+
 var servidor = app.listen(PORTA_APP, "0.0.0.0", function () {
     console.log(`
     ##   ##  ######   #####             ####       ##     ######     ##              ##  ##    ####    ######  

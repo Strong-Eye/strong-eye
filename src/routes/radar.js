@@ -49,4 +49,8 @@ router.post("/cadastrarParametro", function (req, res) {
     radarController.cadastrarParametros(req, res);
 })
 
+router.post("/alterarParametros", function (req, res) {
+    radarController.alterarParametros(req, res);
+});
+
 module.exports = router;
