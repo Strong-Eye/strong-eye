@@ -5,27 +5,50 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Strong Eye - Incidentes</title>
+    <link rel="icon" href="../assets/icon/logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <link rel="stylesheet" href="../css/style-dashboard.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        .radar-legenda {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .legenda-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background-color: #13161C;
+            border-radius: 5px;
+            color: #8a97ad;
+            font-size: 13px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .legenda-cor { width: 8px; height: 8px; border-radius: 50%; }
+        .legenda-desativada { opacity: 0.4; text-decoration: line-through; }
+    </style>
 </head>
 
 <body>
-    <!-- menu para mobile !NÃO ALTERAR! -->
     <div class="modal-overlay" id="modal-menu">
         <div class="modal-main">
             <div class="wrapper-top">
                 <div class="row row-space-beteween">
-                    <img class="logo" src="../assets/icon/LOGO.png" alt="">
-                    <span class="modal-overlay-fechar" onclick="toggleModal('modal-menu')"><i
-                            class="fa-solid fa-x"></i></span>
+                    <img class="logo" src="../assets/icon/LOGO.png" alt="Strong Eye">
+                    <span class="modal-overlay-fechar" onclick="toggleModal('modal-menu')"><i class="fa-solid fa-x"></i></span>
                 </div>
                 <div class="divider"></div>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i>Home</a>
+                <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i> Home</a>
                 <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
-                <a class="sidebar-label sidebar-label-activate" href=""><i
-                        class="fa-solid fa-layer-group"></i>Gerenciamento de Radares</a>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
+                <a class="sidebar-label" href=""><i class="fa-solid fa-layer-group"></i> Gerenciamento de Radares</a>
+                <a class="sidebar-label sidebar-label--activate" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
             </div>
 
             <div class="wrapper-bottom">
@@ -41,16 +64,14 @@
         </div>
     </div>
 
-    <!-- sidebar para desktop !NÃO ALTERAR! -->
     <div class="sidebar">
         <div class="wrapper-top">
-            <img src="../assets/icon/LOGO.png">
+            <img src="../assets/icon/LOGO.png" alt="Strong Eye">
             <div class="divider"></div>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i>Home</a>
+            <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i> Home</a>
             <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
-            <a class="sidebar-label sidebar-label--activate" href=""><i class="fa-solid fa-layer-group"></i>
-                Gerenciamento de Radares</a>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
+            <a class="sidebar-label" href=""><i class="fa-solid fa-layer-group"></i> Gerenciamento de Radares</a>
+            <a class="sidebar-label sidebar-label--activate" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
         </div>
 
         <div class="wrapper-bottom">
@@ -68,6 +89,7 @@
     <div class="main">
         <div class="row row-space-beteween">
             <span class="title">Dashboard - Incidentes</span>
+            <button type="button" class="menu-sidebar button" onclick="toggleModal('modal-menu')">Menu</button>
         </div>
 
         <div class="divider"></div>
@@ -77,12 +99,12 @@
                 <span class="title">MTTD</span>
                 <span class="text">Tempo médio de detecção</span>
                 <span class="text text--bold" id="mttd-value">-</span>
-                <span class="text text--light">Do problema ao aleerta</span>
+                <span class="text text--light">Do problema ao alerta</span>
             </div>
 
             <div class="card">
                 <span class="title">MTTA</span>
-                <span class="text">Tempo média de confirmação</span>
+                <span class="text">Tempo médio de confirmação</span>
                 <span class="text text--bold" id="mtta-value">-</span>
                 <span class="text text--light">Do alerta a alguém assumir</span>
             </div>
@@ -91,14 +113,14 @@
                 <span class="title">MTTR</span>
                 <span class="text">Tempo médio de reparo</span>
                 <span class="text text--bold" id="mttr-value">-</span>
-                <span class="text text--light">Do alerta á resolução</span>
+                <span class="text text--light">Do alerta à resolução</span>
             </div>
 
             <div class="card">
                 <span class="title">MTBF</span>
                 <span class="text">Tempo médio entre falhas</span>
                 <span class="text text--bold" id="mtbf-value">-</span>
-                <span class="text text--light">tempo de operação / total falhas</span>
+                <span class="text text--light">Tempo de operação / total de falhas</span>
             </div>
         </div>
 
@@ -108,47 +130,11 @@
 
                 <div class="lista-rolagem" id="lista-fila-prioridade">
                     <div class="row lista-rolagem__cabecalho">
-                        <div class="wrapper">
-                            <span class="text">#</span>
-                        </div>
-
-                        <div class="wrapper">
-                            <span class="text">Radar</span>
-                        </div>
-
-                        <div class="wrapper">
-                            <span class="text">Prioridade</span>
-                        </div>
-
-                        <div class="wrapper">
-                            <span class="text">Jira</span>
-                        </div>
-
-                        <div class="wrapper">
-                            <span class="text">Status</span>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="wrapper">
-                            <span class="text text--bold">-</span>
-                        </div>
-
-                        <div class="wrapper">
-                            <span class="text text--bold">-</span>
-                        </div>
-
-                        <div class="wrapper">
-                            <span class="text text--bold">-</span>
-                        </div>
-
-                        <div class="wrapper">
-                            <span class="text text--bold">-</span>
-                        </div>
-
-                        <div class="wrapper">
-                            <span class="text text--bold">-</span>
-                        </div>
+                        <div class="wrapper"><span class="text">#</span></div>
+                        <div class="wrapper"><span class="text">Radar</span></div>
+                        <div class="wrapper"><span class="text">Prioridade</span></div>
+                        <div class="wrapper"><span class="text">Jira</span></div>
+                        <div class="wrapper"><span class="text">Status</span></div>
                     </div>
                 </div>
             </div>
@@ -166,7 +152,7 @@
                     </div>
                     <div class="card card--escuro">
                         <span class="text">Concluídos</span>
-                        <span class="text text--bold" id="alerta-conluidos-value">-</span>
+                        <span class="text text--bold" id="alerta-concluidos-value">-</span>
                     </div>
                 </div>
             </div>
@@ -174,9 +160,11 @@
 
         <div class="container container--4col container--preencher">
             <div class="card card--grande">
-                <span class="title">Alerta por hora do dia</span>
+                <div class="row row-space-beteween">
+                    <span class="title">Alerta por hora do dia</span>
+                    <div class="radar-legenda" id="radar-leituras-legend"></div>
+                </div>
                 <div class="container-chart"><canvas id="alerta-chart-linha"></canvas></div>
-
             </div>
 
             <div class="card">
@@ -204,17 +192,118 @@
     </div>
 
     <script>
-        // função de alterar o modal com base no id, caso você crie um novo basta passar o id de seu overlay
-        function toggleModal(id) {
-            document.getElementById(id).classList.toggle("aberto");
+        const idEmpresa = sessionStorage.getItem('ID_EMPRESA');
+
+        const CORES = { cpu: '#1578FA', ram: '#40C84F', disco: '#F5A524', rede: '#C84042' };
+        const COR_PADRAO = '#8a97ad';
+
+        const KPIS = [
+            ['mttd-value', 'mttdMin', ' min'],
+            ['mtta-value', 'mttaMin', ' min'],
+            ['mttr-value', 'mttrMin', ' min'],
+            ['mtbf-value', 'mtbfHoras', ' h'],
+            ['falsos-alertas-value', 'falsosAlertasPct', '%'],
+            ['tempo-medio-chamado-value', 'tempoMedioEntreChamadosMin', ' min']
+        ];
+
+        const seriesOcultas = new Set();
+        let series = [];
+        let linhaChart;
+        let roscaChart;
+
+        const toggleModal = (id) => document.getElementById(id).classList.toggle('aberto');
+        const corDe = (nome) => CORES[String(nome).toLowerCase()] || COR_PADRAO;
+        const definirTexto = (id, texto) => { document.getElementById(id).textContent = texto; };
+        const formatarKpi = (valor, sufixo) => valor != null ? `${Number(valor).toFixed(1)}${sufixo}` : '-';
+
+        async function postarJson(rota, corpo = {}) {
+            const resposta = await fetch(rota, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ empresaServer: idEmpresa, ...corpo })
+            });
+
+            if (!resposta.ok) throw new Error(`Falha em ${rota} (${resposta.status})`);
+            return resposta.json();
         }
 
-        function criarLinhasMultiplas(canvasID, legendaID, labels, series) {
-            const chart = new Chart(document.getElementById(canvasID), {
+        async function carregarKpis() {
+            try {
+                const dados = await postarJson('/incidentes/kpis');
+
+                KPIS.forEach(([id, chave, sufixo]) => definirTexto(id, formatarKpi(dados[chave], sufixo)));
+                definirTexto('reincidencias-value', dados.reincidenciasRadares ?? '-');
+            } catch (erro) {
+                console.error('Erro ao carregar KPIs:', erro);
+            }
+        }
+
+        async function carregarAlertas24h() {
+            try {
+                const dados = await postarJson('/incidentes/alertas24h');
+
+                definirTexto('alerta-quantidade-value', dados.alertas ?? 0);
+                definirTexto('alerta-chamados-value', dados.chamados ?? 0);
+                definirTexto('alerta-concluidos-value', dados.resolvidos ?? 0);
+            } catch (erro) {
+                console.error('Erro ao carregar alertas 24h:', erro);
+            }
+        }
+
+        function criarLinhaFila(colunas) {
+            const linha = document.createElement('div');
+            linha.className = 'row';
+
+            colunas.forEach((texto) => {
+                const coluna = document.createElement('div');
+                coluna.className = 'wrapper';
+
+                const span = document.createElement('span');
+                span.className = 'text text--bold';
+                span.textContent = texto ?? '-';
+
+                coluna.appendChild(span);
+                linha.appendChild(coluna);
+            });
+
+            return linha;
+        }
+
+        function renderizarFila(chamados) {
+            const lista = document.getElementById('lista-fila-prioridade');
+            lista.querySelectorAll('.row:not(.lista-rolagem__cabecalho)').forEach((linha) => linha.remove());
+
+            if (chamados.length === 0) {
+                const vazio = document.createElement('div');
+                vazio.className = 'row';
+                vazio.innerHTML = '<span class="text">Nenhum chamado na fila.</span>';
+                lista.appendChild(vazio);
+                return;
+            }
+
+            chamados.forEach((chamado, i) => {
+                lista.appendChild(criarLinhaFila([i + 1, chamado.radar, chamado.prioridade, chamado.jira, chamado.status]));
+            });
+        }
+
+        async function carregarFilaPrioridade() {
+            try {
+                const dados = await postarJson('/incidentes/filaPrioridade', { limite: 20 });
+                renderizarFila(dados.filaPrioridade ?? []);
+            } catch (erro) {
+                console.error('Erro ao carregar fila de prioridade:', erro);
+            }
+        }
+
+        function criarLinhasMultiplas(canvasID, listaSeries) {
+            const labels = listaSeries[0]?.horarios ?? [];
+            const maxValor = Math.max(1, ...listaSeries.flatMap((s) => s.valores));
+
+            return new Chart(document.getElementById(canvasID), {
                 type: 'line',
                 data: {
-                    labels: labels,
-                    datasets: series.map((s) => ({
+                    labels,
+                    datasets: listaSeries.map((s) => ({
                         label: s.nome,
                         data: s.valores,
                         borderColor: s.cor,
@@ -234,40 +323,21 @@
                         x: { ticks: { color: '#8a97ad' }, grid: { display: false } },
                         y: {
                             min: 0,
-                            max: 100,
-                            ticks: { color: '#8a97ad', callback: (v) => v + '%' },
+                            max: maxValor + 1,
+                            ticks: { color: '#8a97ad', stepSize: 1 },
                             grid: { color: '#2a2f3a' }
                         }
                     }
                 }
             });
-
-            return chart;
         }
 
-        criarLinhasMultiplas(
-            "alerta-chart-linha",
-            "radar-leituras-legend",
-            ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25'],
-            [
-                { nome: 'CPU', valores: [10, 25, 18, 40, 35, 30], cor: '#1578FA' },
-                { nome: 'RAM', valores: [60, 62, 65, 64, 70, 68], cor: '#40C84F' },
-                { nome: 'Disco', valores: [30, 30, 31, 31, 32, 32], cor: '#F5A524' },
-                { nome: 'Rede', valores: [5, 40, 15, 60, 20, 35], cor: '#C84042' }
-            ]
-        );
-
-        function criarRosca(canvasID, labels, valores, cores) {
+        function criarRosca(canvasID) {
             return new Chart(document.getElementById(canvasID), {
                 type: 'doughnut',
                 data: {
-                    labels: labels,
-                    datasets: [{
-                        data: valores,
-                        backgroundColor: cores,
-                        borderColor: '#13161C',
-                        borderWidth: 3
-                    }]
+                    labels: [],
+                    datasets: [{ data: [], backgroundColor: [], borderColor: '#13161C', borderWidth: 3 }]
                 },
                 options: {
                     responsive: true,
@@ -278,12 +348,95 @@
             });
         }
 
-        criarRosca(
-            "causas-chart-rosca",
-            ['CPU', 'RAM', 'Disco', 'Rede'],
-            [30, 25, 20, 15],
-            ['#1578FA', '#40C84F', '#F5A524', '#C84042']
-        );
+        function alternarSerie(nome) {
+            const ocultando = !seriesOcultas.has(nome);
+
+            if (ocultando) seriesOcultas.add(nome);
+            else seriesOcultas.delete(nome);
+
+            const indiceLinha = linhaChart.data.datasets.findIndex((d) => d.label === nome);
+            if (indiceLinha !== -1) {
+                linhaChart.setDatasetVisibility(indiceLinha, !ocultando);
+                linhaChart.update();
+            }
+
+            const indiceFatia = roscaChart.data.labels.findIndex((label) => label.toUpperCase() === nome);
+            if (indiceFatia !== -1) {
+                roscaChart.toggleDataVisibility(indiceFatia);
+                roscaChart.update();
+            }
+        }
+
+        function criarLegendaUnica(containerID) {
+            const container = document.getElementById(containerID);
+            container.replaceChildren();
+
+            series.forEach((s) => {
+                const item = document.createElement('div');
+                item.className = 'legenda-item';
+                item.innerHTML = `
+                    <span class="legenda-cor" style="background-color: ${s.cor}"></span>
+                    <span>${s.nome}</span>`;
+
+                item.onclick = () => {
+                    alternarSerie(s.nome);
+                    item.classList.toggle('legenda-desativada', seriesOcultas.has(s.nome));
+                };
+
+                container.appendChild(item);
+            });
+        }
+
+        async function carregarGraficoAlertas() {
+            try {
+                const dados = await postarJson('/incidentes/alertasPorHora');
+
+                series = dados.map((item) => {
+                    const [nome] = Object.keys(item);
+                    const leituras = item[nome];
+
+                    return {
+                        nome: nome.toUpperCase(),
+                        valores: leituras.map((l) => Number(l.valor) || 0),
+                        horarios: leituras.map((l) => l.horario),
+                        cor: corDe(nome)
+                    };
+                });
+
+                linhaChart?.destroy();
+                linhaChart = criarLinhasMultiplas('alerta-chart-linha', series);
+                criarLegendaUnica('radar-leituras-legend');
+            } catch (erro) {
+                console.error('Erro ao carregar alertas por hora:', erro);
+            }
+        }
+
+        async function carregarCausasIncidentes() {
+            try {
+                const dados = await postarJson('/incidentes/causasIncidentes');
+
+                roscaChart.data.labels = dados.map((item) => item.componente);
+                roscaChart.data.datasets[0].data = dados.map((item) => Number(item.total) || 0);
+                roscaChart.data.datasets[0].backgroundColor = dados.map((item) => corDe(item.componente));
+                roscaChart.update();
+            } catch (erro) {
+                console.error('Erro ao carregar causas dos incidentes:', erro);
+            }
+        }
+
+        async function inicializarGraficos() {
+            roscaChart = criarRosca('causas-chart-rosca');
+
+            await Promise.all([
+                carregarGraficoAlertas(),
+                carregarCausasIncidentes()
+            ]);
+        }
+
+        carregarKpis();
+        carregarAlertas24h();
+        carregarFilaPrioridade();
+        inicializarGraficos();
     </script>
 </body>
 

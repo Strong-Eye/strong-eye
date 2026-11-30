@@ -27,6 +27,8 @@ var aquariosRouter = require("./src/routes/aquarios");
 var empresasRouter = require("./src/routes/empresas");
 var radarRouter = require("./src/routes/radar");
 var codigoRouter = require("./src/routes/codigo")
+var incidentesRouter = require("./src/routes/incidentes");
+
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -42,6 +44,7 @@ app.use("/aquarios", aquariosRouter);
 app.use("/empresas", empresasRouter);
 app.use("/radar", radarRouter);
 app.use("/codigo", codigoRouter);
+app.use("/incidentes", incidentesRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`
