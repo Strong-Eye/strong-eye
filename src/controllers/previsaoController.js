@@ -24,10 +24,8 @@ async function atualizarDados(req, res) {
         });
 
     } catch (erro) {
-        res.status(502).json({
-            error: "Erro ao consultar a API externa",
-            detalhe: erro.message
-        });
+        console.error("Erro ao consultar API externa:", erro);
+        res.status(502).json({ error: "Erro ao consultar a API externa" });
     }
 }
 

@@ -2,13 +2,13 @@ faixa = document.getElementById("faixa");
 
 var qtdSaudavel = 0, qtdAtencao = 0, qtdCritico = 0;
 
-const URL_API = "https://hinb3hr6sb.execute-api.us-east-1.amazonaws.com/empresas/1";
-
 let radares = [];
 let nomes = {};
 
 var radarId = 1;
 var empresaId = sessionStorage.getItem("ID_EMPRESA");
+
+const URL_API = `https://hinb3hr6sb.execute-api.us-east-1.amazonaws.com/empresas/${empresaId}`;
 
 const largura = faixa.clientWidth;
 const parte = largura / 14;
@@ -233,6 +233,10 @@ async function baixarRelatorio() {
         console.error("Erro:", erro);
         document.getElementById("enviar-aviso").innerHTML = "Não foi possível baixar o relatório.";
     }
+}
+
+function verNoRadar() {
+    window.location.href = `dashboard-previsao.html?radarId=${radarId}`;
 }
 
 carregarDados();

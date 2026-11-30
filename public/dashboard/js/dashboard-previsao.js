@@ -219,9 +219,10 @@ async function carregarDadosPrevisao(empresaId, radarId) {
   }
 
   if (!response.ok) {
-    throw new Error(
-      payload.error || `Falha ao carregar os dados: HTTP ${response.status}.`
-    );
+      console.error("Status:", response.status, "Corpo:", payload);
+      throw new Error(
+        payload.error || `Falha ao carregar os dados: HTTP ${response.status}.`
+      );
   }
 
   dadosPrevisao = normalizarDadosBrutos(payload, empresaId, radarId);

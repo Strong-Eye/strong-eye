@@ -1,22 +1,22 @@
-
-const axios = require("axios");
-
+require("dotenv").config({ path: ".env.dev" });
 const API_URL = process.env.API_URL;
 
-async function buscarLeituras(id_empresa) {
-    const resposta = await axios.get(
-        `${API_URL}/empresas/${id_empresa}/leitura`
-    );
+async function buscarJson(url) {
+    const resposta = await fetch(url);
 
-    return resposta.data;
+    if (!resposta.ok) {
+        throw new Error(`Erro ${resposta.status} ao buscar ${url}`);
+    }
+
+    return resposta.json();
+}
+
+async function buscarLeituras(id_empresa) {
+    return buscarJson(`${API_URL}/empresas/${id_empresa}/leitura`);
 }
 
 async function buscarPrevisoes(id_empresa) {
-    const resposta = await axios.get(
-        `${API_URL}/empresas/${id_empresa}/previsao`
-    );
-
-    return resposta.data;
+    return buscarJson(`${API_URL}/empresas/${id_empresa}/previsao`);
 }
 
 module.exports = {
