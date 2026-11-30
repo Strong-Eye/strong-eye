@@ -250,6 +250,31 @@ function cadastrarParametros(req, res) {
     });
 }
 
+function alterarParametros(req, res) {
+    var fk_componente = req.body.componenteServer;
+    var fk_radar = req.body.radarServer;
+    var valor_chamado = req.body.valorChamadoServer;
+    var valor_alerta = req.body.valorAlertaServer;
+
+    if (fk_componente == undefined || fk_radar == undefined ||
+        valor_chamado == undefined || valor_alerta == undefined) {
+        return res.status(400).send("Dados obrigatórios estão undefined!");
+    }
+
+    if (Number(valor_chamado) < Number(valor_alerta)) {
+        return res.status(400).send("O valor de chamado deve ser maior ou igual ao de alerta.");
+    }
+
+    radarModel.alterarParametros(fk_componente, fk_radar, valor_chamado, valor_alerta)
+        .then(function (resultado) {
+            res.json(resultado);
+        }).catch(function (erro) {
+            console.log(erro);
+            console.log("Houve um erro ao alterar parâmetros: ", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
+        });
+}
+
 module.exports = {
   buscarRadarPorUuid,
   buscarRadarPorId,
@@ -261,5 +286,6 @@ module.exports = {
   removerUm,
   removerTudo,
   alterarValorStatus,
-  listarParametro
+  listarParametro,
+  alterarParametros
 }

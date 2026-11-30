@@ -4,12 +4,35 @@ var database = require("../database/config");
 
 function listar(id_empresa) {
     console.log("ACESSEI O USUARIO MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function cadastrar():");
-    
-    // Insira exatamente a query do banco aqui, lembrando da nomenclatura exata nos valores
-    //  e na ordem de inserção dos dados.
-    var instrucaoSql = `SELECT * FROM radares WHERE fk_empresa = ${id_empresa};`;
+    var instrucaoSql = `
+SELECT r.id,
+       r.nome,
+       r.modelo,
+       r.status,
+       r.data_cadastro,
+       CONCAT(
+           COALESCE(MAX(l.longradouro), ''),
+           ' - ',
+           COALESCE(MAX(l.bairro), ''),
+           ' - ',
+           COALESCE(MAX(er.km), ''),
+           IF(MAX(er.complemento) IS NOT NULL, CONCAT(' (', MAX(er.complemento), ')'), '')
+       ) AS endereco,
+       MAX(CASE WHEN c.nome = 'cpu' THEN lr.valor_ultima_leitura END) AS cpu,
+       MAX(CASE WHEN c.nome = 'ram' THEN lr.valor_ultima_leitura END) AS ram,
+       MAX(CASE WHEN c.nome = 'disco' THEN lr.valor_ultima_leitura END) AS disco,
+       MAX(CASE WHEN c.nome = 'rede' THEN lr.valor_ultima_leitura END) AS rede,
+       DATE_FORMAT(MAX(lr.data_leitura), '%Y-%m-%d %H:%i:%s') AS ultima_leitura
+    FROM radares r
+    LEFT JOIN endereco_radar er ON er.fk_radar = r.id
+    LEFT JOIN longradouros l ON l.cep = er.fk_endereco
+    LEFT JOIN leituras_radar lr ON lr.fk_radar = r.id
+    LEFT JOIN componentes c ON c.id = lr.fk_componente
+    WHERE r.fk_empresa = ?
+    GROUP BY r.id, r.nome, r.modelo, r.status, r.data_cadastro;
+    `;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
-    return database.executar(instrucaoSql);
+    return database.executar(instrucaoSql, [id_empresa]);
 }
 
 function listarParams(id_radar) {
@@ -141,6 +164,16 @@ function buscarParametros(fk_radar) {
     return database.executar(instrucaoSql, [fk_radar]);
 }
 
+function alterarParametros(fk_componente, fk_radar, valor_chamado, valor_alerta) {
+    var instrucao = `
+        UPDATE parametros
+        SET valor_chamado = ${Number(valor_chamado)}, valor_alerta = ${Number(valor_alerta)}
+        WHERE fk_componente = ${Number(fk_componente)} AND fk_radar = ${Number(fk_radar)};
+    `;
+    console.log("Executando a instrução SQL: \n" + instrucao);
+    return database.executar(instrucao);
+}
+
 module.exports = {
     buscarLongradouroPorCep,
     inserirLongradouro, 
@@ -155,5 +188,6 @@ module.exports = {
     remover,
     removerAll,
     alterarStatus,
-    listarParams
+    listarParams,
+    alterarParametros
 };
