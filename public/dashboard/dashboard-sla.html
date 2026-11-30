@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strong Eye - SLAs</title>
+    <link rel="icon" href="../assets/icon/LOGO.png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style-dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+</head>
+
+<body>
+    <!-- menu para mobile !NÃO ALTERAR! -->
+    <div class="modal-overlay" id="modal-menu">
+        <div class="modal-main">
+            <div class="wrapper-top">
+                <div class="row row-space-beteween">
+                    <img class="logo" src="../assets/icon/LOGO.png" alt="">
+                    <span class="modal-overlay-fechar" onclick="toggleModal('modal-menu')"><i
+                            class="fa-solid fa-x"></i></span>
+                </div>
+                <div class="divider"></div>
+                <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i>Home</a>
+                <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
+                <a class="sidebar-label sidebar-label-activate" href=""><i
+                        class="fa-solid fa-layer-group"></i>Gerenciamento de Radares</a>
+                <a class="sidebar-label" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
+            </div>
+
+            <div class="wrapper-bottom">
+                <div class="sidebar-user-row">
+                    <i class="fa-solid fa-circle-user sidebar-user-icon"></i>
+                    <div class="wrapper">
+                        <span class="text text--bold">Bruna Leal</span>
+                        <span class="text text--light">bruna.leal@strongeye.com</span>
+                    </div>
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- sidebar para desktop !NÃO ALTERAR! -->
+    <div class="sidebar">
+        <div class="wrapper-top">
+            <img src="../assets/icon/LOGO.png">
+            <div class="divider"></div>
+            <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i>Home</a>
+            <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
+            <a class="sidebar-label sidebar-label--activate" href=""><i class="fa-solid fa-layer-group"></i>
+                Gerenciamento de Radares</a>
+            <a class="sidebar-label" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
+        </div>
+
+        <div class="wrapper-bottom">
+            <div class="sidebar-user-row">
+                <i class="fa-solid fa-circle-user sidebar-user-icon"></i>
+                <div class="wrapper">
+                    <span class="text text--bold">Bruna Leal</span>
+                    <span class="text text--light text--smallest">bruna.leal@strongeye.com</span>
+                </div>
+                <i class="fa-solid fa-ellipsis-vertical"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="row row-space-beteween">
+            <span class="title">Dashboard - SLAs</span>
+
+            <div class="row">
+                <div class="wrapper-input">
+                    <i class="fa-solid fa-calendar"></i>
+                    <select id="select_mes">
+                    </select>
+                </div>
+                <button class="menu-sidebar button" onclick="toggleModal('modal-menu')">Menu</button>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="container container--4col">
+            <div class="card">
+                <span class="title">Disponibilidade</span>
+                <span class="text">Disponibilidade do mês</span>
+                <span class="text text--bold" id="disponibilidade_valor">-</span>
+                <span class="text text--light" id="disponibilidade_meta">-</span>
+            </div>
+
+            <div class="card">
+                <span class="title">Chamados no prazo</span>
+                <span class="text">Resolvidos dentro do contrato</span>
+                <span class="text text--bold" id="prazo_valor">-</span>
+                <span class="text text--light" id="prazo_meta">-</span>
+            </div>
+
+            <div class="card">
+                <span class="title">Multa projetada</span>
+                <span class="text">Estimativa para o fim do mês</span>
+                <span class="text text--bold" id="multa_valor">-</span>
+                <span class="text text--light" id="multa_detalhe">-</span>
+            </div>
+
+            <div class="card">
+                <span class="title">Horas fora</span>
+                <span class="text">Projeção para o fim do mês</span>
+                <span class="text text--bold" id="horas_fora_valor">-</span>
+                <span class="text text--light" id="horas_fora_detalhe">-</span>
+            </div>
+        </div>
+
+        <div class="container container--4col container--preencher">
+            <div class="card card--grande">
+                <span class="title">Disponibilidade mensal x meta</span>
+                <div class="container-chart"><canvas id="disponibilidade_chart_linha"></canvas></div>
+            </div>
+
+            <div class="card">
+                <span class="title">Quais trechos puxam a multa?</span>
+
+                <div class="wrapper" id="lista_trechos">
+                    <div class="row">
+                        <div class="wrapper">
+                            <span class="text">Trecho</span>
+                        </div>
+
+                        <div class="wrapper">
+                            <span class="text">Disp.</span>
+                        </div>
+
+                        <div class="wrapper">
+                            <span class="text">Horas fora</span>
+                        </div>
+
+                        <div class="wrapper">
+                            <span class="text">Peso</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="container container--1col">
+            <div class="card">
+                <span class="title">Quanto ainda dá para recuperar este mês?</span>
+                <span class="text" id="recuperar_subtitulo">-</span>
+
+                <div><canvas id="recuperar_chart_barra"></canvas></div>
+
+                <div class="row row-space-beteween">
+                    <span class="text text--light">0 h</span>
+                    <span class="text text--light" id="recuperar_permitido">-</span>
+                </div>
+
+                <div class="row">
+                    <div class="wrapper">
+                        <span class="text">Ritmo atual</span>
+                        <span class="text text--bold" id="ritmo_atual_valor">-</span>
+                    </div>
+                    <div class="wrapper">
+                        <span class="text">Ritmo para não pagar multa</span>
+                        <span class="text text--bold" id="ritmo_maximo_valor">-</span>
+                    </div>
+                </div>
+
+                <span class="text text--light" id="recuperar_conclusao">-</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleModal(id) {
+            document.getElementById(id).classList.toggle("aberto");
+        }
+
+        let contrato = {};
+        let mes_atual = {};
+        let trechos = [];
+        let historico = [];
+        let nomes_meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+        async function carregardados() {
+            let id_empresa = sessionStorage.ID_EMPRESA;
+            let hoje = new Date();
+            let nome_mes = hoje.toLocaleString("pt-BR", { month: "long" });
+            select_mes.innerHTML = `<option>${nome_mes[0].toUpperCase() + nome_mes.slice(1)}/${hoje.getFullYear()}</option>`;
+
+            let resposta_contrato = await fetch(`/sla/contrato/${id_empresa}`);
+            let resposta_mes = await fetch(`/sla/mes/${id_empresa}`);
+            let resposta_trechos = await fetch(`/sla/trechos/${id_empresa}`);
+            let resposta_historico = await fetch(`/sla/historico/${id_empresa}`);
+
+            if (resposta_contrato.status != 200) {
+                multa_valor.innerHTML = "Sem contrato";
+                return;
+            }
+
+            let dados_contrato = await resposta_contrato.json();
+            let dados_mes = await resposta_mes.json();
+            let dados_trechos = await resposta_trechos.json();
+            let dados_historico = await resposta_historico.json();
+
+            contrato = {
+                meta_disponibilidade: Number(dados_contrato.meta_disponibilidade),
+                meta_prazo: Number(dados_contrato.meta_prazo),
+                multa_por_hora: Number(dados_contrato.multa_por_hora),
+                multa_por_chamado: Number(dados_contrato.multa_por_chamado)
+            };
+
+            mes_atual = {
+                qtd_radares: Number(dados_mes.qtd_radares),
+                dias_do_mes: Number(dados_mes.dias_do_mes),
+                dias_decorridos: Number(dados_mes.dias_decorridos),
+                tempo_fora: Number(dados_mes.horas_fora),
+                total_chamados: Number(dados_mes.total_chamados),
+                chamados_no_prazo: Number(dados_mes.chamados_no_prazo)
+            };
+
+            for (let i = 0; i < dados_trechos.length; i++) {
+                trechos.push({
+                    nome: dados_trechos[i].trecho,
+                    qtd_radares: Number(dados_trechos[i].qtd_radares),
+                    tempo_fora_projetado: Number(dados_trechos[i].horas_fora) / mes_atual.dias_decorridos * mes_atual.dias_do_mes
+                });
+            }
+
+            for (let i = 0; i < dados_historico.length; i++) {
+                historico.push({
+                    mes: nomes_meses[Number(dados_historico[i].mes.slice(5)) - 1],
+                    disponibilidade: Number(Number(dados_historico[i].disponibilidade).toFixed(2))
+                });
+            }
+
+            iniciar();
+        }
+
+        function formatarreais(valor) {
+            return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+        }
+
+        function formatarnumero(valor, casas) {
+            return valor.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+        }
+
+        function calcularsla() {
+            let horas_decorridas = mes_atual.dias_decorridos * 24;
+            let tempo_esperado = mes_atual.qtd_radares * horas_decorridas;
+            let tempo_esperado_mes = mes_atual.qtd_radares * mes_atual.dias_do_mes * 24;
+            let horas_permitidas = tempo_esperado_mes * (100 - contrato.meta_disponibilidade) / 100;
+
+            let tempo_funcionando = tempo_esperado - mes_atual.tempo_fora;
+            let disponibilidade = tempo_funcionando / tempo_esperado * 100;
+            let diferenca_meta = contrato.meta_disponibilidade - disponibilidade;
+
+            let percentual_no_prazo = 100;
+            if (mes_atual.total_chamados > 0) {
+                percentual_no_prazo = mes_atual.chamados_no_prazo / mes_atual.total_chamados * 100;
+            }
+            let chamados_fora_prazo = mes_atual.total_chamados - mes_atual.chamados_no_prazo;
+
+            let ritmo_atual = mes_atual.tempo_fora / mes_atual.dias_decorridos;
+            let horas_fora_projetadas = ritmo_atual * mes_atual.dias_do_mes;
+            let horas_excedentes = horas_fora_projetadas - horas_permitidas;
+            if (horas_excedentes < 0) {
+                horas_excedentes = 0;
+            }
+
+            let multa_disponibilidade = horas_excedentes * contrato.multa_por_hora;
+            let multa_prazo = chamados_fora_prazo * contrato.multa_por_chamado;
+            let multa_total = multa_disponibilidade + multa_prazo;
+
+            let margem_restante = horas_permitidas - mes_atual.tempo_fora;
+            let dias_restantes = mes_atual.dias_do_mes - mes_atual.dias_decorridos;
+            if (dias_restantes == 0) {
+                dias_restantes = 1;
+            }
+            let ritmo_maximo = margem_restante / dias_restantes;
+
+            let disponibilidade_projetada = (tempo_esperado_mes - horas_fora_projetadas) / tempo_esperado_mes * 100;
+
+            return {
+                horas_permitidas: horas_permitidas,
+                tempo_esperado_mes: tempo_esperado_mes,
+                disponibilidade: disponibilidade,
+                diferenca_meta: diferenca_meta,
+                percentual_no_prazo: percentual_no_prazo,
+                horas_fora_projetadas: horas_fora_projetadas,
+                horas_excedentes: horas_excedentes,
+                multa_disponibilidade: multa_disponibilidade,
+                multa_prazo: multa_prazo,
+                multa_total: multa_total,
+                margem_restante: margem_restante,
+                ritmo_atual: ritmo_atual,
+                ritmo_maximo: ritmo_maximo,
+                disponibilidade_projetada: disponibilidade_projetada
+            };
+        }
+
+        function calcularmultames(disponibilidade, tempo_esperado_mes, horas_permitidas) {
+            let tempo_fora_mes = tempo_esperado_mes * (100 - disponibilidade) / 100;
+            let horas_excedentes_mes = tempo_fora_mes - horas_permitidas;
+            if (horas_excedentes_mes < 0) {
+                horas_excedentes_mes = 0;
+            }
+            return horas_excedentes_mes * contrato.multa_por_hora;
+        }
+
+        function exibirkpis(sla) {
+            disponibilidade_valor.innerHTML = formatarnumero(sla.disponibilidade, 1) + "%";
+            if (sla.disponibilidade < contrato.meta_disponibilidade) {
+                disponibilidade_meta.innerHTML = "▼ " + formatarnumero(sla.diferenca_meta, 1) + " p.p. abaixo da meta (" + formatarnumero(contrato.meta_disponibilidade, 1) + "%)";
+            } else {
+                disponibilidade_meta.innerHTML = "▲ dentro da meta (" + formatarnumero(contrato.meta_disponibilidade, 1) + "%)";
+            }
+
+            prazo_valor.innerHTML = mes_atual.chamados_no_prazo + " / " + mes_atual.total_chamados;
+            prazo_meta.innerHTML = formatarnumero(sla.percentual_no_prazo, 0) + "% | meta " + contrato.meta_prazo + "%";
+
+            multa_valor.innerHTML = formatarreais(sla.multa_total);
+            multa_detalhe.innerHTML = formatarreais(sla.multa_disponibilidade) + " disponib. + " + formatarreais(sla.multa_prazo) + " prazo";
+
+            horas_fora_valor.innerHTML = formatarnumero(sla.horas_fora_projetadas, 0) + " h";
+            horas_fora_detalhe.innerHTML = "Permitido " + formatarnumero(sla.horas_permitidas, 0) + " h | +" + formatarnumero(sla.horas_excedentes, 0) + " h";
+        }
+
+        function exibirrecuperacao(sla) {
+            let dias_restantes = mes_atual.dias_do_mes - mes_atual.dias_decorridos;
+            let reducao = (1 - sla.ritmo_maximo / sla.ritmo_atual) * 100;
+
+            recuperar_subtitulo.innerHTML = "Margem de horas fora até estourar a meta de " + formatarnumero(contrato.meta_disponibilidade, 1) + "%";
+            recuperar_permitido.innerHTML = formatarnumero(sla.horas_permitidas, 0) + " h permitidas no mês";
+            ritmo_atual_valor.innerHTML = formatarnumero(sla.ritmo_atual, 1) + " h fora por dia";
+
+            if (sla.margem_restante > 0) {
+                ritmo_maximo_valor.innerHTML = "até " + formatarnumero(sla.ritmo_maximo, 1) + " h por dia";
+            } else {
+                ritmo_maximo_valor.innerHTML = "margem esgotada";
+            }
+
+            if (sla.margem_restante <= 0) {
+                recuperar_conclusao.innerHTML = "→ A margem do mês acabou: cada hora fora a partir de agora vira multa";
+            } else if (reducao > 0) {
+                recuperar_conclusao.innerHTML = "→ Para zerar a multa de disponibilidade, a frota precisa reduzir o tempo fora em " + formatarnumero(reducao, 0) + "% nos próximos " + dias_restantes + " dias";
+            } else {
+                recuperar_conclusao.innerHTML = "→ No ritmo atual, o mês fecha dentro da meta";
+            }
+        }
+
+        function criargraficorecuperar(canvas, sla) {
+            let dias_restantes = mes_atual.dias_do_mes - mes_atual.dias_decorridos;
+            let usadas = mes_atual.tempo_fora;
+            let margem = sla.margem_restante;
+            if (usadas > sla.horas_permitidas) {
+                usadas = sla.horas_permitidas;
+            }
+            if (margem < 0) {
+                margem = 0;
+            }
+
+            let textos = [
+                formatarnumero(mes_atual.tempo_fora, 0) + " h usadas (" + mes_atual.dias_decorridos + " dias)",
+                formatarnumero(margem, 0) + " h de margem para " + dias_restantes + " dias"
+            ];
+
+            let rotulos = {
+                id: "rotulos",
+                afterDatasetsDraw: (chart) => {
+                    let ctx = chart.ctx;
+                    ctx.save();
+                    ctx.font = "800 15px Manrope, Arial";
+                    ctx.textBaseline = "middle";
+                    for (let i = 0; i < chart.data.datasets.length; i++) {
+                        let barra = chart.getDatasetMeta(i).data[0];
+                        if (barra.x - barra.base > 0) {
+                            ctx.fillStyle = "#ffffff";
+                            ctx.fillText(textos[i], barra.base + 14, barra.y);
+                        }
+                    }
+                    ctx.restore();
+                }
+            };
+
+            return new Chart(canvas, {
+                type: "bar",
+                data: {
+                    labels: [""],
+                    datasets: [
+                        { label: "Usadas", data: [usadas], backgroundColor: "#1578FA", borderRadius: 5, borderSkipped: false },
+                        { label: "Margem", data: [margem], backgroundColor: "#4a5568", borderRadius: 5, borderSkipped: false }
+                    ]
+                },
+                options: {
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 22,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ctx.dataset.label + ": " + formatarnumero(ctx.parsed.x, 0) + " h"
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true, min: 0, max: sla.horas_permitidas, display: false },
+                        y: { stacked: true, display: false }
+                    },
+                    datasets: { bar: { barPercentage: 1, categoryPercentage: 1 } }
+                },
+                plugins: [rotulos]
+            });
+        }
+
+        function exibirtrechos() {
+            let tempo_fora_total = 0;
+            for (let i = 0; i < trechos.length; i++) {
+                tempo_fora_total += trechos[i].tempo_fora_projetado;
+            }
+
+            let linhas = "";
+
+            for (let i = 0; i < trechos.length; i++) {
+                let trecho = trechos[i];
+                let tempo_esperado_trecho = trecho.qtd_radares * mes_atual.dias_do_mes * 24;
+                let disponibilidade_trecho = (tempo_esperado_trecho - trecho.tempo_fora_projetado) / tempo_esperado_trecho * 100;
+                let peso_na_multa = 0;
+                if (tempo_fora_total > 0) {
+                    peso_na_multa = trecho.tempo_fora_projetado / tempo_fora_total * 100;
+                }
+
+                linhas += `
+                    <div class="row">
+                        <div class="wrapper">
+                            <span class="text text--bold">${trecho.nome}</span>
+                        </div>
+                        <div class="wrapper">
+                            <span class="text text--bold">${formatarnumero(disponibilidade_trecho, 1)}%</span>
+                        </div>
+                        <div class="wrapper">
+                            <span class="text text--bold">${formatarnumero(trecho.tempo_fora_projetado, 0)} h</span>
+                        </div>
+                        <div class="wrapper">
+                            <span class="text text--bold">${formatarnumero(peso_na_multa, 0)}%</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            lista_trechos.innerHTML += linhas;
+        }
+
+        function criargraficolinha(canvas, sla) {
+            let labels = [];
+            let valores = [];
+            let multas = [];
+            let metas = [];
+
+            for (let i = 0; i < historico.length; i++) {
+                labels.push(historico[i].mes);
+                valores.push(historico[i].disponibilidade);
+                multas.push(calcularmultames(historico[i].disponibilidade, sla.tempo_esperado_mes, sla.horas_permitidas));
+                metas.push(contrato.meta_disponibilidade);
+            }
+
+            labels.push(nomes_meses[new Date().getMonth()] + " (proj.)");
+            valores.push(Number(sla.disponibilidade_projetada.toFixed(2)));
+            multas.push(sla.multa_disponibilidade);
+            metas.push(contrato.meta_disponibilidade);
+
+            return new Chart(canvas, {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: "Disponibilidade",
+                            data: valores,
+                            borderColor: "#1578FA",
+                            backgroundColor: "#1578FA",
+                            borderWidth: 2,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointBackgroundColor: valores.map((v) => v < contrato.meta_disponibilidade ? "#C84042" : "#1578FA"),
+                            pointBorderColor: valores.map((v) => v < contrato.meta_disponibilidade ? "#C84042" : "#1578FA"),
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: "Meta",
+                            data: metas,
+                            borderColor: "#C84042",
+                            borderWidth: 1.5,
+                            borderDash: [6, 6],
+                            pointRadius: 0,
+                            pointHoverRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ctx.dataset.label + ": " + formatarnumero(ctx.parsed.y, 1) + "%",
+                                afterBody: (itens) => "Multa: " + formatarreais(multas[itens[0].dataIndex])
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { color: "#8a97ad" }, grid: { display: false } },
+                        y: {
+                            min: 99,
+                            max: 100,
+                            ticks: { color: "#8a97ad", stepSize: 0.2, callback: (v) => formatarnumero(v, 1) + "%" },
+                            grid: { color: "#2a2f3a" }
+                        }
+                    }
+                }
+            });
+        }
+
+        function iniciar() {
+            let sla = calcularsla();
+            exibirkpis(sla);
+            exibirrecuperacao(sla);
+            exibirtrechos();
+            criargraficolinha(disponibilidade_chart_linha, sla);
+            criargraficorecuperar(recuperar_chart_barra, sla);
+        }
+
+        carregardados();
+    </script>
+</body>
+
+</html>

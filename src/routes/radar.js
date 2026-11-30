@@ -33,6 +33,10 @@ router.get("/buscarPorUuid/:uuid", function (req, res) {
     radarController.buscarRadarPorUuid(req, res);
 });
 
+// router.get("/buscarPorId/:id", function (req, res) {
+//     radarController.buscarRadarPorId(req, res);
+// });
+
 router.get("/buscarParametros/:fk_radar", function (req, res) {
     radarController.buscarParametros(req, res);
 });
@@ -44,5 +48,9 @@ router.post("/cadastrar", function (req, res) {
 router.post("/cadastrarParametro", function (req, res) {
     radarController.cadastrarParametros(req, res);
 })
+
+router.post("/alterarParametros", function (req, res) {
+    radarController.alterarParametros(req, res);
+});
 
 module.exports = router;
