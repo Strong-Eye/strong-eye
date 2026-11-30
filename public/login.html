@@ -146,18 +146,22 @@
                     sessionStorage.ID_EMPRESA = json.id_empresa;
                     sessionStorage.CARGO = json.cargo;
 
-                    if(sessionStorage.CARGO == "Gestor") {
+                    if(sessionStorage.CARGO == "Gerente") {
                       setTimeout(function () {
                         window.location = "./dashboard/cadastro-usuario.html";
                       }, 1000); // apenas para exibir o loading
                     }
-                    else {
+                    else if(sessionStorage.CARGO == "Tecnico") {
                       setTimeout(function () {
                         window.location = "./dashboard/dashboard-tecnico.html";
                       }, 1000); // apenas para exibir o loading
                     }
+                    else {
+                      setTimeout(function () {
+                        window.location = "./dashboard/dashboard-prevencao-componentes.html";
+                      }, 1000); // apenas para exibir o loading
+                    }
                 });
-
             } else {
 
                 console.log("Houve um erro ao tentar realizar o login!");

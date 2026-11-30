@@ -33,6 +33,10 @@ router.get("/buscarPorUuid/:uuid", function (req, res) {
     radarController.buscarRadarPorUuid(req, res);
 });
 
+// router.get("/buscarPorId/:id", function (req, res) {
+//     radarController.buscarRadarPorId(req, res);
+// });
+
 router.get("/buscarParametros/:fk_radar", function (req, res) {
     radarController.buscarParametros(req, res);
 });

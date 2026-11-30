@@ -1,0 +1,141 @@
+.component-controls {
+  min-width: 0;
+  align-items: center;
+}
+
+.component-controls .tab-btn {
+  min-width: 72px;
+  border: 1px solid transparent;
+}
+
+.component-controls .tab-btn.active,
+.period-controls .period-btn.active {
+  background: var(--color-primary);
+  color: var(--color-bg);
+  border-color: var(--color-primary);
+  box-shadow: 0 5px 14px rgba(54, 162, 235, 0.22);
+  font-weight: 800;
+  transform: scale(1.05);
+}
+
+.component-controls .tab-btn:not(.active) {
+  opacity: 0.72;
+}
+
+.period-controls .period-btn {
+  min-width: 48px;
+  border: 1px solid var(--color-border);
+}
+
+.weather-card {
+  padding: 12px 16px;
+}
+
+.weather-card .weather-risk strong {
+  white-space: nowrap;
+}
+
+.container-chart canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+#radarChartArea {
+  min-height: 300px;
+}
+
+.detail-panel .detail-content {
+  flex: 1;
+  min-height: 0;
+  margin-top: 8px;
+}
+
+.detail-panel .detail-content > .container-chart {
+  flex: 1 1 auto;
+  min-height: 300px;
+}
+
+@media (max-width: 1070px) {
+  .component-controls,
+  .period-controls {
+    width: 100%;
+  }
+
+  .component-controls {
+    justify-content: space-between;
+  }
+
+  .component-controls .tab-btn {
+    flex: 1 1 72px;
+  }
+
+  .period-controls {
+    justify-content: flex-end;
+  }
+
+  #radarChartArea {
+    min-height: 260px;
+    height: 260px !important;
+  }
+
+  .detail-panel .detail-content > .container-chart {
+    flex: 1 1 260px;
+    min-height: 260px;
+  }
+}
+
+@media (max-width: 600px) {
+  #previsaoDashboard {
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+
+  #previsaoDashboard .summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  #previsaoDashboard .metric-card {
+    gap: 2px !important;
+    min-width: 0;
+    padding: 8px 6px;
+  }
+
+  #previsaoDashboard .metric-card .metric-label,
+  #previsaoDashboard .metric-card .metric-detail {
+    font-size: 10px;
+    line-height: 1.15;
+  }
+
+  #previsaoDashboard .metric-card .metric-value {
+    font-size: 13px;
+    line-height: 1.15;
+  }
+
+  #radarChartArea {
+    height: 180px !important;
+    min-height: 180px !important;
+  }
+
+  #previsaoDashboard .detail-panel .detail-content > .container-chart {
+    height: 220px;
+    min-height: 220px;
+  }
+
+  #weatherCard {
+    gap: 8px !important;
+    padding: 10px;
+  }
+
+  #weatherCard .weather-risk {
+    gap: 6px !important;
+  }
+
+  #weatherCard .weather-risk strong {
+    font-size: 24px !important;
+  }
+
+  #previsaoDashboard > main > article > .detail-panel {
+    order: -1;
+  }
+}
