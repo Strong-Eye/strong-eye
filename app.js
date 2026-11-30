@@ -23,6 +23,7 @@ var empresasRouter = require("./src/routes/empresas");
 var radarRouter = require("./src/routes/radar");
 var codigoRouter = require("./src/routes/codigo");
 var previsaoRouter = require("./src/routes/previsao");
+var slaRouter = require("./src/routes/sla");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -39,6 +40,7 @@ app.use("/empresas", empresasRouter);
 app.use("/radar", radarRouter);
 app.use("/codigo", codigoRouter);
 app.use("/previsao", previsaoRouter);
+app.use("/sla", slaRouter);
 var servidor = app.listen(PORTA_APP, "0.0.0.0", function () {
     console.log(`
     ##   ##  ######   #####             ####       ##     ######     ##              ##  ##    ####    ######  
