@@ -147,6 +147,30 @@ function buscarRadarPorUuid(req, res) {
   });
 }
 
+function buscarRadarPorId(req, res) {
+  var id = req.params.id;
+  var fkEmpresaUsuario = req.query.fkEmpresaUsuario;
+
+  if (!id || !fkEmpresaUsuario) {
+    return res.status(400).json({
+      error: "Informe o id do radar e da empresa."
+    });
+  }
+
+  radarModel.buscarRadarPorId(id, fkEmpresaUsuario).then((resultado) => {
+    if (resultado.length === 0) {
+      return res.status(404).json({
+        error: "Radar não encontrado."
+      });
+    }
+
+    res.status(200).json(resultado[0]);
+  }).catch(function (erro) {
+    console.log("Houve um erro ao buscar o radar: ", erro.sqlMessage);
+    res.status(500).json(erro.sqlMessage);
+  });
+}
+
 function cadastrarRadar(req, res) {
     var uuid = req.body.uuidServer;
     var modelo = req.body.modeloServer;
@@ -226,8 +250,34 @@ function cadastrarParametros(req, res) {
     });
 }
 
+function alterarParametros(req, res) {
+    var fk_componente = req.body.componenteServer;
+    var fk_radar = req.body.radarServer;
+    var valor_chamado = req.body.valorChamadoServer;
+    var valor_alerta = req.body.valorAlertaServer;
+
+    if (fk_componente == undefined || fk_radar == undefined ||
+        valor_chamado == undefined || valor_alerta == undefined) {
+        return res.status(400).send("Dados obrigatórios estão undefined!");
+    }
+
+    if (Number(valor_chamado) < Number(valor_alerta)) {
+        return res.status(400).send("O valor de chamado deve ser maior ou igual ao de alerta.");
+    }
+
+    radarModel.alterarParametros(fk_componente, fk_radar, valor_chamado, valor_alerta)
+        .then(function (resultado) {
+            res.json(resultado);
+        }).catch(function (erro) {
+            console.log(erro);
+            console.log("Houve um erro ao alterar parâmetros: ", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
+        });
+}
+
 module.exports = {
   buscarRadarPorUuid,
+  buscarRadarPorId,
   cadastrarRadar,
   buscarParametros,
   cadastrarParametros,
@@ -236,5 +286,6 @@ module.exports = {
   removerUm,
   removerTudo,
   alterarValorStatus,
-  listarParametro
+  listarParametro,
+  alterarParametros
 }

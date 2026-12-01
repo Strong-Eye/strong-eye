@@ -1,7 +1,7 @@
 {
   "name": "web-data-viz",
   "version": "1.0.0",
-  "description": "",
+  "description": "![Logo do Projeto](public/assets/img/LOGO.png)",
   "main": "app.js",
   "scripts": {
     "sass": "sass --watch ./scss/custom.scss ./public/css/custom.css",
@@ -11,8 +11,10 @@
   "author": "Feito pelos desenvolvedores @ São Paulo Tech School / Bandtec Digital School",
   "license": "MIT",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1176.0",
+    "axios": "^1.21.1",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
+    "dotenv": "^16.6.1",
     "express": "^4.17.1",
     "mysql2": "^3.9.4",
     "nodemon": "^1.14.10",
@@ -21,5 +23,15 @@
   },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Strong-Eye/strong-eye.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Strong-Eye/strong-eye/issues"
+  },
+  "homepage": "https://github.com/Strong-Eye/strong-eye#readme"
 }

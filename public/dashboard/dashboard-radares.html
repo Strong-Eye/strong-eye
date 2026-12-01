@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strong Eye - Gerenciamento de Radares</title>
+    <link rel="icon" href="../assets/icon/logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style-dashboard.css">
+    <link rel="stylesheet" href="../css/style-animation.css">
+    <script src="./js/utils.js"></script>
+
+    <style>
+        .resumo-radares { color: #ffffff; }
+        .grupo-titulo { display: flex; gap: 15px; }
+        .grupo-filtros { gap: 15px; }
+        .alinhar-centro { align-items: center; }
+        .flex-1 { flex: 1; }
+
+        .radar-chart {
+            position: relative;
+            height: 6px;
+            width: 100%;
+            background: #4a5568;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .radar-chart canvas,
+        .radar-chart-rosca canvas { display: block; }
+
+        .radar-chart-rosca {
+            position: relative;
+            align-self: center;
+            width: 75%;
+            max-width: 260px;
+        }
+
+        .radar-chart-rosca-valor {
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .radar-legenda {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .legenda-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background-color: #13161C;
+            border-radius: 5px;
+            color: #8a97ad;
+            font-size: 13px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .legenda-cor { width: 8px; height: 8px; border-radius: 50%; }
+        .legenda-desativada { opacity: 0.4; text-decoration: line-through; }
+
+        .radar-status-online,
+        .radar-status-alerta,
+        .radar-status-offline {
+            font-size: 12px;
+            align-self: center;
+            padding: 3px 8px;
+            border-radius: 5px;
+        }
+
+        .radar-status-online { color: #40C84F; background-color: #2F503131; }
+        .radar-status-alerta { color: #F5A524; background-color: #50402F31; }
+        .radar-status-offline { color: #C84042; background-color: #502F2F31; }
+
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            --toast-cor: #40C84F;
+            --toast-duracao: 3500ms;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 260px;
+            max-width: 340px;
+            padding: 16px 18px 20px;
+            box-sizing: border-box;
+            border-radius: 10px;
+            background-color: #1b1f28;
+            border: 1px solid #2a2f3a;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+            pointer-events: auto;
+            cursor: pointer;
+            animation: toast-entrada .3s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .toast i { color: var(--toast-cor); font-size: 20px; }
+
+        .toast::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 4px;
+            width: 100%;
+            background-color: var(--toast-cor);
+            transform-origin: left;
+            animation: toast-barra var(--toast-duracao) linear forwards;
+        }
+
+        .toast:hover::after { animation-play-state: paused; }
+
+        .toast--erro { --toast-cor: #C84042; }
+
+        .toast--saindo { animation: toast-saida .25s ease-in forwards; }
+
+        @keyframes toast-entrada {
+            from { opacity: 0; transform: translateY(-14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes toast-saida {
+            to { opacity: 0; transform: translateX(24px); }
+        }
+
+        @keyframes toast-barra {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+
+        @media (max-width: 1070px) {
+            .toast-container { top: 16px; right: 16px; left: 16px; }
+            .toast { max-width: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="modal-overlay" id="modal-menu" onclick="if (event.target === this) toggleModal('modal-menu')">
+        <div class="modal-main"></div>
+    </div>
+
+    <div class="sidebar" id="sidebar"></div>
+
+    <div class="modal-overlay modal-overlay--centro" id="modal-editar-radar">
+        <div class="card modal-card">
+            <span class="title" id="editar-modal-titulo">Editando: -</span>
+
+            <div class="row alinhar-centro">
+                <span class="text">Qual componente deseja alterar?</span>
+                <div class="wrapper-input">
+                    <select id="select-parametros">
+                        <option value="">Escolha uma opção...</option>
+                    </select>
+                    <i class="fa-solid fa-angle-down"></i>
+                </div>
+            </div>
+
+            <div id="area-sliders">
+                <div class="divider"></div>
+
+                <div class="wrapper">
+                    <span class="text">Valor de leitura para abertura de chamados:
+                        <span class="text text--bold"><span id="slider-chamados-val">0</span>%</span>
+                    </span>
+                    <input id="slider-chamados" class="slider-param" type="range" min="0" max="100" value="0">
+                </div>
+
+                <div class="wrapper">
+                    <span class="text">Valor de leitura para alertas:
+                        <span class="text text--bold"><span id="slider-alertas-val">0</span>%</span>
+                    </span>
+                    <input id="slider-alertas" class="slider-param" type="range" min="0" max="100" value="0">
+                </div>
+
+                <div class="wrapper">
+                    <span class="text">Deseja parar a telemetria desse componente?</span>
+                    <button type="button" id="button-excluir-param" class="button button--danger hv-inverter">
+                        <i class="fa-solid fa-trash"></i> Excluir
+                    </button>
+                </div>
+            </div>
+
+            <div class="row">
+                <button type="button" id="button-cancelar-editar" class="button button--danger hv-inverter flex-1">
+                    <i class="fa-solid fa-x"></i> Cancelar
+                </button>
+                <button type="button" id="button-confirmar-editar" class="button button--confirm hv-inverter flex-1">
+                    <i class="fa-solid fa-check"></i> Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-radar">
+        <div class="modal-main">
+            <div class="row row-space-beteween">
+                <div class="grupo-titulo">
+                    <span class="title" id="modal-radar-nome">-</span>
+                    <button type="button" class="button button--activate hv-elevar" onclick="abrirEdicao()">
+                        <i class="fa-solid fa-wrench"></i> Editar Parâmetros
+                    </button>
+                    <button type="button" class="button button--activate hv-elevar" onclick="redirecionamentoProcessos()">
+                        <i class="fa-solid fa-gear"></i> Conferir processos
+                    </button>
+                </div>
+                <span class="modal-overlay-fechar" onclick="fecharModalRadar()"><i class="fa-solid fa-x"></i></span>
+            </div>
+
+            <div class="card card--escuro">
+                <div class="row">
+                    <div class="wrapper">
+                        <span class="text text--bold">Modelo:</span>
+                        <span class="text text--bold" id="modal-radar-modelo">-</span>
+                    </div>
+                    <div class="wrapper">
+                        <span class="text text--bold">Endereço:</span>
+                        <span class="text text--bold" id="modal-radar-endereco">-</span>
+                    </div>
+                    <div class="wrapper">
+                        <span class="text text--bold">Tempo desde a última leitura:</span>
+                        <span class="text text--bold" id="modal-radar-tempo-ativo">-</span>
+                    </div>
+                    <div class="wrapper">
+                        <span class="text text--bold">Última leitura:</span>
+                        <span class="text text--bold" id="modal-radar-ultima">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container container--4col" id="container-componentes"></div>
+
+            <div class="card card--escuro card--grande">
+                <div class="row row-space-beteween">
+                    <span class="title">Leituras (%):</span>
+                    <div class="radar-legenda" id="radar-leituras-legend"></div>
+                </div>
+                <div class="container-chart"><canvas id="leituras-chart-linha"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay modal-overlay--centro modal-overlay--topo" id="modal-confirmar-alteracoes">
+        <div class="card modal-card">
+            <span class="title" id="confirm-modal-title">Confirmar alterações?</span>
+
+            <div class="row alinhar-centro">
+                <span class="text">Resumo das alterações</span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="wrapper">
+                <span class="text">Chamado:
+                    <span class="text text--bold" id="confirm-old-chamado">-</span> →
+                    <span class="text text--bold" id="confirm-new-chamado">-</span>
+                </span>
+            </div>
+
+            <div class="wrapper">
+                <span class="text">Alerta:
+                    <span class="text text--bold" id="confirm-old-alerta">-</span> →
+                    <span class="text text--bold" id="confirm-new-alerta">-</span>
+                </span>
+            </div>
+
+            <div class="wrapper">
+                <span class="text">Deseja confirmar as alterações acima?</span>
+            </div>
+
+            <div class="row">
+                <button type="button" id="confirm-cancel-alter" class="button button--danger hv-inverter flex-1">
+                    <i class="fa-solid fa-x"></i> Cancelar
+                </button>
+                <button type="button" id="confirm-apply-alter" class="button button--confirm hv-inverter flex-1">
+                    <i class="fa-solid fa-check"></i> Confirmar alterações
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-main modal-main--escuro">
+        <div class="row row-space-beteween">
+            <div class="grupo-titulo">
+                <span class="title">Gerenciamento de Radares</span>
+            </div>
+            <div class="row">
+                <div class="wrapper-input">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Buscar..." id="input-buscar-radar">
+                </div>
+                <button type="button" class="menu-sidebar button" onclick="toggleModal('modal-menu')"><i class="fa-solid fa-bars"></i>Menu</button>
+            </div>
+        </div>
+
+        <span class="text resumo-radares">
+            <span id="radares-total">0</span> cadastrados ·
+            <span id="radares-online">0</span> online ·
+            <span id="radares-alerta">0</span> alerta ·
+            <span id="radares-offline">0</span> offline
+        </span>
+
+        <div class="divider"></div>
+
+        <div class="row grupo-filtros" id="filtros">
+            <button type="button" id="button-radares-total" class="button button--activate">Todos</button>
+            <button type="button" id="button-radares-online" class="button">Online</button>
+            <button type="button" id="button-radares-alerta" class="button">Atenção</button>
+            <button type="button" id="button-radares-offline" class="button">Offline</button>
+        </div>
+
+        <div class="container" id="container-cards"></div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        let COMPONENTES = ['cpu', 'ram', 'disco', 'rede'];
+        let CORES = { cpu: '#1578FA', ram: '#40C84F', disco: '#F5A524', rede: '#C84042' };
+        let NOMES = { cpu: 'CPU', ram: 'RAM', disco: 'Disco', rede: 'Rede' };
+
+        let modalCharts = {};
+        window.dados_radares = window.dados_radares || [];
+
+        let temLeitura = (valor) => valor !== undefined && valor !== null;
+        let fmt = (v) => temLeitura(v) ? `${Math.round(v * 10) / 10}%` : '-';
+        let classeStatus = (status) => `radar-status-${String(status ?? 'offline').toLowerCase()}`;
+        let doisDigitos = (n) => String(n).padStart(2, '0');
+
+        function parseDataHora(valor) {
+            if (!valor) return null;
+            let s = String(valor).trim();
+
+            if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(s)) {
+                let [h, m, sec] = s.split(':').map(Number);
+                let d = new Date();
+                d.setHours(h, m, sec || 0, 0);
+                if (d > new Date()) d.setDate(d.getDate() - 1);
+                return d;
+            }
+
+            let d = new Date(s.replace(' ', 'T'));
+            return isNaN(d) ? null : d;
+        }
+
+        function formatarTempoDesde(data) {
+            if (!data) return '-';
+            let sec = Math.floor(Math.max(0, new Date() - data) / 1000);
+            let min = Math.floor(sec / 60);
+            let hrs = Math.floor(min / 60);
+            let dias = Math.floor(hrs / 24);
+            if (dias > 0) return `${dias}d ${hrs % 24}h`;
+            if (hrs > 0) return `${hrs}h ${min % 60}m`;
+            if (min > 0) return `${min}m ${sec % 60}s`;
+            return `${sec}s`;
+        }
+
+        function formatarDataHora(d) {
+            return `${doisDigitos(d.getDate())}-${doisDigitos(d.getMonth() + 1)}-${String(d.getFullYear()).slice(-2)} ${doisDigitos(d.getHours())}:${doisDigitos(d.getMinutes())}`;
+        }
+
+        function montarCardsComponentes() {
+            document.getElementById('container-componentes').innerHTML = COMPONENTES.map(comp => `
+                <div class="card card--escuro" data-componente="${comp}">
+                    <div class="row row-space-beteween">
+                        <span class="title">${NOMES[comp]}:</span>
+                        <div class="radar-status-online" data-campo="status">Online</div>
+                    </div>
+                    <div class="radar-chart-rosca">
+                        <canvas id="${comp}-chart-rosca"></canvas>
+                        <span class="radar-chart-rosca-valor" data-campo="valor">-</span>
+                    </div>
+                    <div class="row row-space-beteween">
+                        <span class="text text--light" data-campo="media">Média: -</span>
+                        <span class="text text--light" data-campo="mediana">Mediana: -</span>
+                    </div>
+                </div>`).join('');
+        }
+
+        function criarMeiaRosca(canvasID, valor, cor = '#1578FA', max = 100) {
+            return new Chart(document.getElementById(canvasID), {
+                type: 'doughnut',
+                data: { datasets: [{ data: [valor, max - valor], backgroundColor: [cor, '#4a5568'], borderWidth: 0 }] },
+                options: {
+                    rotation: -90,
+                    circumference: 180,
+                    cutout: '70%',
+                    responsive: true,
+                    aspectRatio: 2,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function criarLegendaHTML(chart, containerID) {
+            let container = document.getElementById(containerID);
+            container.replaceChildren();
+
+            for (let i = 0; i < chart.data.datasets.length; i++) {
+                let dataset = chart.data.datasets[i];
+                let item = document.createElement('div');
+                item.className = 'legenda-item';
+                item.innerHTML = `
+                    <span class="legenda-cor" style="background-color: ${dataset.borderColor}"></span>
+                    <span>${dataset.label}</span>`;
+
+                item.onclick = () => {
+                    let visivel = chart.isDatasetVisible(i);
+                    chart.setDatasetVisibility(i, !visivel);
+                    item.classList.toggle('legenda-desativada', visivel);
+                    chart.update();
+                };
+
+                container.appendChild(item);
+            }
+        }
+
+        function criarLinhasMultiplas(canvasID, legendaID, labels, series) {
+            let chart = new Chart(document.getElementById(canvasID), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: series.map((s) => ({
+                        label: s.nome,
+                        data: s.valores,
+                        borderColor: s.cor,
+                        backgroundColor: s.cor,
+                        borderWidth: 2,
+                        tension: 0.35,
+                        pointRadius: 0,
+                        pointHoverRadius: 4
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#8a97ad' }, grid: { display: false } },
+                        y: {
+                            min: 0,
+                            max: 100,
+                            ticks: { color: '#8a97ad', callback: (v) => v + '%' },
+                            grid: { color: '#2a2f3a' }
+                        }
+                    }
+                }
+            });
+
+            criarLegendaHTML(chart, legendaID);
+            return chart;
+        }
+
+        function criarBarra(canvasID, valor, max = 100) {
+            return new Chart(document.getElementById(canvasID), {
+                type: 'bar',
+                data: {
+                    labels: [''],
+                    datasets: [{
+                        data: [valor],
+                        backgroundColor: '#ffffff',
+                        borderRadius: 999,
+                        borderSkipped: false,
+                        barPercentage: 1,
+                        categoryPercentage: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 400 },
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                    layout: { padding: 0 },
+                    scales: { x: { display: false, min: 0, max }, y: { display: false } }
+                }
+            });
+        }
+
+        function mostrarToast(mensagem, tipo = 'sucesso', duracao = 3500) {
+            let toast = document.createElement('div');
+            toast.className = `toast${tipo === 'erro' ? ' toast--erro' : ''}`;
+            toast.style.setProperty('--toast-duracao', `${duracao}ms`);
+
+            let icone = document.createElement('i');
+            icone.className = tipo === 'erro' ? 'fa-solid fa-circle-xmark' : 'fa-solid fa-circle-check';
+
+            let texto = document.createElement('span');
+            texto.textContent = mensagem;
+
+            toast.append(icone, texto);
+            document.getElementById('toast-container').appendChild(toast);
+
+            let fechar = () => {
+                if (toast.classList.contains('toast--saindo')) return;
+                toast.classList.add('toast--saindo');
+                toast.addEventListener('animationend', () => toast.remove(), { once: true });
+            };
+
+            toast.addEventListener('click', fechar);
+            toast.addEventListener('animationend', (e) => {
+                if (e.animationName === 'toast-barra') fechar();
+            });
+        }
+
+        function atualizarContadores(dados) {
+            let contar = (status) => dados.filter(r => r.status === status).length;
+            document.getElementById('radares-total').textContent = dados.length;
+            document.getElementById('radares-online').textContent = contar('Online');
+            document.getElementById('radares-alerta').textContent = contar('Alerta');
+            document.getElementById('radares-offline').textContent = contar('Offline');
+        }
+
+        function renderizarRadares(dados) {
+            let container = document.getElementById('container-cards');
+            container.replaceChildren();
+
+            for (let i = 0; i < dados.length; i++) {
+                let radar = dados[i];
+                let caixa = (chave) => {
+                    if (!temLeitura(radar[chave])) return '';
+                    return `
+                        <div class="wrapper">
+                            <span class="text text--bold">${NOMES[chave].toUpperCase()}:</span>
+                            <span class="text text--bold">${radar[chave]}%</span>
+                            <div class="radar-chart"><canvas id="radar-chart-${chave}-${radar.id}"></canvas></div>
+                        </div>`;
+                };
+
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="card hv-elevar" onclick="abrirModalRadar(${radar.id})">
+                        <div class="row row-space-beteween">
+                            <span class="title">${radar.nome}</span>
+                            <div class="radar-status-${radar.status.toLowerCase()}">${radar.status}</div>
+                        </div>
+
+                        <span class="text">${radar.endereco}</span>
+
+                        <div class="row">${COMPONENTES.map(caixa).join('')}</div>
+
+                        <span class="text text--light">Ultima leitura: ${radar.ultima_leitura}</span>
+                    </div>
+                `);
+
+                for (let j = 0; j < COMPONENTES.length; j++) {
+                    let chave = COMPONENTES[j];
+                    if (temLeitura(radar[chave])) criarBarra(`radar-chart-${chave}-${radar.id}`, radar[chave]);
+                }
+            }
+        }
+
+        function buscarRadar(termo, tipoBusca, dados) {
+            let encontrados = dados.filter(r =>
+                String(r[tipoBusca]).toLowerCase().includes(termo.toLowerCase())
+            );
+            renderizarRadares(encontrados);
+        }
+
+        let sliderChamados = () => document.getElementById('slider-chamados');
+        let sliderAlertas = () => document.getElementById('slider-alertas');
+
+        function pintarSlider(input, valorSpanId, cor) {
+            let pct = (input.value - input.min) / (input.max - input.min) * 100;
+            input.style.background = `linear-gradient(90deg, ${cor} ${pct}%, #4a5568 ${pct}%)`;
+            document.getElementById(valorSpanId).textContent = input.value;
+        }
+
+        function atualizarSliders() {
+            pintarSlider(sliderChamados(), 'slider-chamados-val', '#C84042');
+            pintarSlider(sliderAlertas(), 'slider-alertas-val', '#F5A524');
+        }
+
+        function mostrarSliders(mostrar) {
+            document.getElementById('area-sliders').classList.toggle('visivel', mostrar);
+        }
+
+        sliderChamados().addEventListener('input', () => {
+            if (Number(sliderChamados().value) < Number(sliderAlertas().value)) {
+                sliderAlertas().value = sliderChamados().value;
+            }
+            atualizarSliders();
+        });
+
+        sliderAlertas().addEventListener('input', () => {
+            if (Number(sliderAlertas().value) > Number(sliderChamados().value)) {
+                sliderChamados().value = sliderAlertas().value;
+            }
+            atualizarSliders();
+        });
+
+        function abrirEdicao() {
+            mostrarSliders(false);
+            document.getElementById('select-parametros').value = '';
+            toggleModal('modal-editar-radar');
+        }
+
+        async function recarregarTudo() {
+            let id = sessionStorage.getItem('ID_EMPRESA');
+            await carregarRadaresDoServidor(id);
+            await carregarLeiturasEmpresa(id);
+        }
+
+        function prepararEdicao(radar) {
+            document.getElementById('editar-modal-titulo').textContent = `Editando: ${radar.nome || '-'}`;
+
+            let fkRadar = radar.id;
+            let fkComponente = null;
+            let parametroAtual = null;
+
+            mostrarSliders(false);
+
+            let select = document.getElementById('select-parametros');
+            select.replaceChildren();
+            let optDefault = document.createElement('option');
+            optDefault.value = '';
+            optDefault.textContent = 'Escolha uma opção...';
+            select.appendChild(optDefault);
+
+            fetch(`/radar/buscarParametros/${fkRadar}`)
+                .then(r => r.ok ? r.json() : Promise.reject(r.status))
+                .then(params => {
+                    for (let i = 0; i < params.length; i++) {
+                        let p = params[i];
+                        let opt = document.createElement('option');
+                        opt.value = p.fk_componente;
+                        opt.textContent = p.nome || p.componente || `Componente ${p.fk_componente}`;
+                        opt.dataset.param = JSON.stringify(p);
+                        select.appendChild(opt);
+                    }
+                })
+                .catch(err => console.error('Erro ao buscar parâmetros do radar', err));
+
+            select.onchange = (e) => {
+                fkComponente = e.target.value || null;
+                parametroAtual = null;
+
+                if (!fkComponente) { mostrarSliders(false); return; }
+
+                try { parametroAtual = JSON.parse(e.target.selectedOptions[0].dataset.param); }
+                catch (err) { parametroAtual = null; }
+
+                sliderChamados().value = parametroAtual?.valor_chamado ?? 0;
+                sliderAlertas().value = parametroAtual?.valor_alerta ?? 0;
+                atualizarSliders();
+                mostrarSliders(true);
+            };
+
+            document.getElementById('button-cancelar-editar').onclick = () => toggleModal('modal-editar-radar');
+
+            document.getElementById('button-excluir-param').onclick = async () => {
+                if (!fkComponente) { alert('Escolha um componente antes de excluir'); return; }
+                try {
+                    let res = await fetch('/parametro/remover', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ fk_componente: fkComponente, fk_radar: fkRadar })
+                    });
+                    if (!res.ok) throw new Error(await res.text());
+                    toggleModal('modal-editar-radar');
+                    mostrarToast('Telemetria do componente removida!');
+                    await recarregarTudo();
+                } catch (err) {
+                    console.error('Erro ao excluir parametro', err);
+                    alert('Erro ao excluir parâmetro: ' + err.message);
+                }
+            };
+
+            document.getElementById('button-confirmar-editar').onclick = () => {
+                if (!fkComponente) { alert('Escolha um componente antes de salvar'); return; }
+
+                let novoChamado = Number(sliderChamados().value);
+                let novoAlerta = Number(sliderAlertas().value);
+
+                if (novoChamado < novoAlerta) {
+                    alert('O valor para abertura de chamados deve ser maior ou igual ao valor de alertas.');
+                    return;
+                }
+
+                let antigoChamado = parametroAtual?.valor_chamado ?? null;
+                let antigoAlerta = parametroAtual?.valor_alerta ?? null;
+
+                document.getElementById('confirm-old-chamado').textContent = antigoChamado === null ? '-' : antigoChamado + '%';
+                document.getElementById('confirm-new-chamado').textContent = novoChamado + '%';
+                document.getElementById('confirm-old-alerta').textContent = antigoAlerta === null ? '-' : antigoAlerta + '%';
+                document.getElementById('confirm-new-alerta').textContent = novoAlerta + '%';
+                document.getElementById('confirm-modal-title').textContent = `Confirmar alterações no ${radar.nome}`;
+
+                toggleModal('modal-confirmar-alteracoes');
+
+                document.getElementById('confirm-cancel-alter').onclick = () => toggleModal('modal-confirmar-alteracoes');
+
+                document.getElementById('confirm-apply-alter').onclick = async () => {
+                    try {
+                        let r = await fetch('/radar/alterarParametros', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                componenteServer: fkComponente,
+                                radarServer: fkRadar,
+                                valorChamadoServer: novoChamado,
+                                valorAlertaServer: novoAlerta
+                            })
+                        });
+                        if (!r.ok) throw new Error(await r.text());
+
+                        toggleModal('modal-confirmar-alteracoes');
+                        toggleModal('modal-editar-radar');
+                        mostrarToast('Alterações salvas com sucesso!');
+                        await recarregarTudo();
+                    } catch (err) {
+                        console.error('Erro ao salvar parâmetros', err);
+                        alert('Erro ao salvar parâmetros: ' + err.message);
+                    }
+                };
+            };
+        }
+
+        function abrirModalRadar(id) {
+            let radar = window.dados_radares.find(r => Number(r.id) === Number(id));
+
+            document.getElementById('modal-radar').classList.add('aberto');
+            // Salva o id do radar aberto no sessionStorage conforme solicitado
+            try { sessionStorage.setItem('RADAR_ID', String(id)); } catch (e) { console.warn('Não foi possível salvar RADAR_ID no sessionStorage', e); }
+            if (!radar) {
+                console.warn('Radar não encontrado em dados_radares');
+                return;
+            }
+
+            document.getElementById('modal-radar-nome').textContent = radar.nome || '-';
+            document.getElementById('modal-radar-modelo').textContent = radar.modelo || '-';
+            document.getElementById('modal-radar-endereco').textContent = radar.endereco || '-';
+
+            let dataUltima = parseDataHora((radar.horarios || []).slice(-1)[0]);
+            document.getElementById('modal-radar-tempo-ativo').textContent = formatarTempoDesde(dataUltima);
+            document.getElementById('modal-radar-ultima').textContent =
+                dataUltima ? formatarDataHora(dataUltima) : (radar.ultima_leitura || '-');
+
+            let horarios = (radar.horarios || []).map(h => {
+                let d = new Date(String(h).replace(' ', 'T'));
+                if (isNaN(d)) return String(h).slice(-5);
+                return `${doisDigitos(d.getHours())}:${doisDigitos(d.getMinutes())}`;
+            });
+
+            prepararEdicao(radar);
+
+            let cards = document.querySelectorAll('[data-componente]');
+            for (let i = 0; i < cards.length; i++) {
+                let card = cards[i];
+                let comp = card.dataset.componente;
+                let atual = radar[comp];
+
+                modalCharts[comp]?.destroy();
+                delete modalCharts[comp];
+
+                if (!temLeitura(atual)) { card.style.display = 'none'; continue; }
+                card.style.display = '';
+
+                let info = radar.componentes?.[comp] ?? {};
+
+                card.querySelector('[data-campo="valor"]').textContent = fmt(atual);
+                card.querySelector('[data-campo="media"]').textContent = `Média: ${fmt(info.media)}`;
+                card.querySelector('[data-campo="mediana"]').textContent = `Mediana: ${fmt(info.mediana)}`;
+
+                let status = card.querySelector('[data-campo="status"]');
+                status.textContent = info.status ?? '-';
+                status.className = classeStatus(info.status);
+
+                modalCharts[comp] = criarMeiaRosca(`${comp}-chart-rosca`, atual, CORES[comp]);
+            }
+
+            let series = Object.keys(radar.leituras ?? {})
+                .filter((comp) => Array.isArray(radar.leituras[comp]) && radar.leituras[comp].length > 0)
+                .map((comp) => ({ nome: NOMES[comp] ?? comp, valores: radar.leituras[comp], cor: CORES[comp] ?? '#8a97ad' }));
+
+            modalCharts.linha?.destroy();
+            if (series.length) {
+                modalCharts.linha = criarLinhasMultiplas('leituras-chart-linha', 'radar-leituras-legend', horarios, series);
+            }
+        }
+
+        function fecharModalRadar() {
+            document.getElementById('modal-radar').classList.remove('aberto');
+        }
+
+        function ativarBotao(botao) {
+            let botoes = document.querySelectorAll('#filtros .button');
+            for (let i = 0; i < botoes.length; i++) {
+                botoes[i].classList.remove('button--activate');
+            }
+            if (botao) botao.classList.add('button--activate');
+        }
+
+        let timer;
+        function agendar(fn) {
+            clearTimeout(timer);
+            timer = setTimeout(fn, 50);
+        }
+
+        document.getElementById('input-buscar-radar').oninput = (e) => {
+            ativarBotao(null);
+            agendar(() => buscarRadar(e.target.value, 'nome', window.dados_radares));
+        };
+
+        document.getElementById('button-radares-total').onclick = (e) => {
+            ativarBotao(e.target);
+            agendar(() => renderizarRadares(window.dados_radares));
+        };
+
+        let filtrosStatus = [['online', 'button-radares-online'], ['alerta', 'button-radares-alerta'], ['offline', 'button-radares-offline']];
+        for (let i = 0; i < filtrosStatus.length; i++) {
+            let [status, id] = filtrosStatus[i];
+                document.getElementById(id).onclick = (e) => {
+                    ativarBotao(e.target);
+                    agendar(() => buscarRadar(status, 'status', window.dados_radares));
+                };
+            }
+
+        async function iniciar() {
+            montarCardsComponentes();
+            atualizarSliders();
+
+            let empresaId = sessionStorage.getItem('ID_EMPRESA');
+            if (!empresaId) {
+                console.warn('ID_EMPRESA não encontrado no sessionStorage');
+                return;
+            }
+
+            await carregarRadaresDoServidor(empresaId);
+            await carregarLeiturasEmpresa(empresaId);
+        }
+
+        async function carregarLeiturasEmpresa(empresaId) {
+            try {
+                let res = await fetch(`https://hinb3hr6sb.execute-api.us-east-1.amazonaws.com/empresas/${empresaId}/leitura`);
+                if (!res.ok) throw new Error('Falha ao buscar leituras da empresa');
+                let payload = await res.json();
+
+                let mean = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+                let median = (arr) => {
+                    if (!arr.length) return null;
+                    let s = arr.slice().sort((a, b) => a - b);
+                    let m = Math.floor(s.length / 2);
+                    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+                };
+                let arredondar = (v) => v === null ? null : Math.round(v * 10) / 10;
+                let valoresDe = (comp) => Array.isArray(comp?.historico) ? comp.historico.map(h => Number(h.valor)) : [];
+                let normalizar = (s) => {
+                    let d = parseDataHora(s);
+                    return d ? formatarDataHora(d) : s;
+                };
+
+                let dados = (Array.isArray(payload.dados) ? payload.dados : []).map(item => {
+                    let achar = (chaves) => {
+                        for (let k of chaves) {
+                            let found = (item.componentes || []).find(x => x[k]);
+                            if (found) return found[k];
+                        }
+                        return null;
+                    };
+
+                    let brutos = {
+                        cpu: achar(['CPU']),
+                        ram: achar(['RAM']),
+                        disco: achar(['DISCO']),
+                        rede: achar(['NET', 'REDE'])
+                    };
+
+                    let leituras = {};
+                    let componentes = {};
+                    for (let i = 0; i < COMPONENTES.length; i++) {
+                        let comp = COMPONENTES[i];
+                        leituras[comp] = valoresDe(brutos[comp]);
+                        componentes[comp] = Object.assign({}, brutos[comp] ?? {}, {
+                            media: arredondar(mean(leituras[comp])),
+                            mediana: arredondar(median(leituras[comp]))
+                        });
+                    }
+
+                    let historico = COMPONENTES.map(c => brutos[c]?.historico).find(Boolean) || [];
+
+                    return {
+                        id: item.id_radar,
+                        nome: item.nome || item.maquina || `Radar ${item.id_radar}`,
+                        modelo: item.modelo || item.maquina || '-',
+                        endereco: item.endereco || item.uuid || '-',
+                        ultima_leitura: normalizar(payload.ultima_atualizacao || item['data/hora'] || '-'),
+                        cpu: brutos.cpu?.ultimo_valor ?? null,
+                        ram: brutos.ram?.ultimo_valor ?? null,
+                        disco: brutos.disco?.ultimo_valor ?? null,
+                        rede: brutos.rede?.ultimo_valor ?? null,
+                        componentes,
+                        leituras,
+                        horarios: historico.map(h => h.horario)
+                    };
+                });
+
+                for (let k = 0; k < dados.length; k++) {
+                    let d = dados[k];
+                    let i = window.dados_radares.findIndex(r => Number(r.id) === Number(d.id));
+                    if (i >= 0) {
+                        let base = window.dados_radares[i];
+                        d.endereco = base.endereco || d.endereco;
+                        d.nome = base.nome || d.nome;
+                        d.modelo = base.modelo || d.modelo;
+                        window.dados_radares[i] = Object.assign({}, base, d);
+                    } else {
+                        window.dados_radares.push(d);
+                    }
+                }
+            } catch (err) {
+                console.error('Erro ao carregar leituras da empresa:', err);
+            }
+        }
+
+        async function carregarRadaresDoServidor(empresaId) {
+            try {
+                let res = await fetch('/radar/listar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ empresaServer: empresaId })
+                });
+                if (!res.ok) throw new Error('Falha ao buscar radares');
+
+                let STATUS = { 0: 'Offline', 1: 'Online', 2: 'Alerta' };
+                let dados = (await res.json()).map(r => ({
+                    ...r,
+                    status: STATUS[r.status] ?? String(r.status)
+                }));
+
+                atualizarContadores(dados);
+                renderizarRadares(dados);
+                window.dados_radares = dados;
+            } catch (err) {
+                console.error('Erro ao carregar radares:', err);
+            }
+        }
+
+        function redirecionamentoProcessos(id) {
+            window.location.href = "./dashboard-tecnico-processo.html";
+        }
+
+
+        window.addEventListener('load', iniciar);
+
+        montarSidebar(sessionStorage.CARGO)
+
+    </script>
+</body>
+
+</html>

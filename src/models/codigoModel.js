@@ -23,6 +23,7 @@ function listar(id_usuario, id_empresa, filtro, pesquisa) {
 
     var instrucaoSql = `
         SELECT 
+            c.id AS id_codigo,
             u.id as id,
             IFNULL(u.nome, '-') AS nome,
             ca.nome AS cargo,

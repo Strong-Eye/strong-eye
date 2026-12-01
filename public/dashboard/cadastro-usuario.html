@@ -1,188 +1,244 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="../css/custom.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strong Eye - Cadastro de Membros</title>
+    <link rel="icon" href="../assets/icon/logo.png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style-dashboard.css">
+    <link rel="stylesheet" href="../css/style-animation.css">
+    <script src="./js/utils.js"></script>
 
-  <title>Strong Eye - Cadastro</title>
+    <!-- ajustes locais: lista de membros e modais (animações e .modal-card vêm do style-animacoes.css) -->
+    <style>
+        .flex-1 { flex: 1; }
+        .alinhar-centro { align-items: center; }
 
-  <script src="./js/sessao.js"></script>
+        #modal-membro { left: 260px; }
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="icon" href="../assets/icon/logo.png" />
+        @media (max-width: 1070px) {
+            #modal-membro { left: 0; }
+        }
+
+        /* mesma lista da "Fila de prioridade", mas preenchendo o card:
+           flex-basis em 0px (e não 0%) é o que faz a rolagem funcionar */
+        .lista-rolagem--membros {
+            flex: 1 1 0px;
+            min-height: 0;
+            max-height: none;
+        }
+
+        .linha-codigo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .coluna-acao {
+            flex: 0 0 52px;
+            align-items: center;
+        }
+
+        .button--icone {
+            padding: var(--spacing-sm) 12px;
+        }
+    </style>
 </head>
 
-<body class="d-flex flex-row min-vh-100">
-
-  <div class="offcanvas-md offcanvas-start text-bg-dark vh-100 d-flex flex-column " style="width: 290px;" tabindex="-1"
-    id="offcanvasResponsive" aria-labelledby="offcanvasResponsiveLabel">
-
-    <div class="offcanvas-header bg-dark d-flex mb-0 pb-0">
-      <img src="../assets/img/LOGO.png" alt="" style="max-height: 100%;" class="h-auto mw-100">
-    </div>
-    
-    <div class="offcanvas-body p-3 d-flex flex-column justify-content-between flex-grow-1">
-      <hr />
-      <ul class="nav nav-pills flex-column mb-auto">
-        <li class="nav-item">
-          <a href="./cadastro-usuario.html" class="nav-link p-3 active text-center" aria-current="true">
-            <b>Cadastro de membros</b>
-          </a>
-        </li>
-         <li class="nav-item">
-          <a href="./cadastro-radar.html" class="nav-link p-4 text-center" aria-current="page">
-            <b>Cadastro de radar</b>
-          </a>
-        </li>
-        <li class="nav-item">
-          <a href="./dashboard-gerente.html" class="nav-link p-4 text-center" aria-current="page">
-            <b>Dashboard gerente</b>
-          </a>
-        </li>
-      </ul>
-      <hr />
-      <div class="dropdown">
-        <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
-          data-bs-toggle="dropdown" aria-expanded="false">
-          <img src="../assets/icon/usuario.png" alt="" width="32" height="32" class="rounded-circle me-2" />
-          <span id="span_email">Carregando...</span>
-        </a>
-        <ul class="dropdown-menu dropdown-menu-dark text-small shadow">
-          <li><a class="dropdown-item" href="../login.html">Sair da conta</a></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-
-
-  <main class="flex-grow-1 w-100 h-100 d-flex flex-column ms-3 me-3 overflow-auto">
-    <div>
-      <button class="btn btn-primary d-md-none" type="button" data-bs-toggle="offcanvas"
-        data-bs-target="#offcanvasResponsive" aria-controls="offcanvasResponsive">
-        Menu</button>
+<body>
+    <!-- menu para mobile !NÃO ALTERAR! -->
+    <div class="modal-overlay" id="modal-menu" onclick="if (event.target === this) toggleModal('modal-menu')">
+        <div class="modal-main"></div>
     </div>
 
-    <div class="mx-auto mt-5 pt-2 text-light">
-      <h1 class=""><b>Cadastro de Códigos de Acesso</b></h1>
-    </div>
-    <div class="mx-auto pt-2 text-light">
-      <h2 id="exibicao_codigo"></h2>
-    </div>
-    <div class="container mx-auto d-flex flex-column">
-      <div class="d-flex align-self-center">
-        <div class="d-flex flex-row gap-3">
-          <!-- Botão de cadastro -->
-          
-          <div class="">
-            <button class="btn btn-primary h-100 rounded-0 rounded-start" onclick="cadastrarCodigo()">Gerar código</button>
-            <div class="col-md pe-0 h-100">
-              <div class="form-floating">
-                <select class="form-select rounded-0 rounded-end" id="cargo_input">
-                  <option value="1">Gestor</option>
-                  <option value="2">Técnico</option>
-                </select>
-                <label for="floatingSelectGrid">Cargo</label>
-              </div>
+    <div class="sidebar" id="sidebar"></div>
+
+    <!-- modal do lápis: atualizar cargo ou excluir o membro -->
+    <div class="modal-overlay modal-overlay--centro" id="modal-membro">
+        <div class="card modal-card">
+            <div class="row row-space-beteween">
+                <span class="title">Editar membro</span>
+                <span class="modal-overlay-fechar" onclick="toggleModal('modal-membro')"><i
+                        class="fa-solid fa-x"></i></span>
             </div>
-          </div>
-          <!-- Botão de exclusão -->
 
-          <button class="btn btn-outline-primary" onclick="popup2.showModal()">Excluir</button>
-          <!-- PopUp Exclusão -->
+            <div class="card card--escuro">
+                <span class="text text--bold" id="membro-nome">-</span>
+                <span class="text" id="membro-email">-</span>
+            </div>
 
-          <dialog id="popup2">
-            <form method="dialog">
-              <div class="col-md pe-0">
-                <div class="form-floating">
-                  <select class="form-select" id="pessoa2_input">
-                    <option selected>Escolha um membro</option>
-                  </select>
-                  <label for="pessoa2_input">Membro</label>
+            <div class="row alinhar-centro">
+                <span class="text">Cargo:</span>
+                <div class="wrapper-input">
+                    <select id="cargo2_input2">
+                        <option value="">Escolha uma opção...</option>
+                        <option value="1">Gestor</option>
+                        <option value="2">Técnico</option>
+                        <option value="3">Analista</option>
+                    </select>
+                    <i class="fa-solid fa-angle-down"></i>
                 </div>
-              </div>
-              <button type="button" class="modal-custom" onclick="remover()">Excluir</button>
-              <button type="submit" id="fechar-popup2" onclick="popup2.close()">Fechar</button>
-            </form>
-          </dialog>
+            </div>
 
-          <!-- Botão de Atualização -->
+            <div class="divider"></div>
 
-          <button class="btn btn-outline-primary" onclick="popup1.showModal()">Atualizar</button>
-          <!-- PopUp Atualização -->
+            <div class="row">
+                <button type="button" class="button button--danger hv-inverter flex-1" onclick="pedirRemover()">
+                    <i class="fa-solid fa-trash"></i> Excluir
+                </button>
+                <button type="button" class="button button--confirm hv-inverter flex-1" onclick="pedirAtualizar()">
+                    <i class="fa-solid fa-check"></i> Atualizar
+                </button>
+            </div>
+        </div>
+    </div>
 
-          <dialog id="popup1">
-            <form method="dialog">
-              <div class="col-md pe-0">
-                <div class="form-floating">
-                  <select class="form-select" id="pessoa3_input3">
-                    <option selected>Escolha um membro</option>
-                  </select>
-                  <label for="pessoa3_input">Membro</label>
+    <!-- card de confirmação (usado por atualizar membro, excluir membro e excluir código) -->
+    <div class="modal-overlay modal-overlay--centro modal-overlay--topo" id="modal-confirmar">
+        <div class="card modal-card">
+            <span class="title" id="confirm-titulo">Confirmar alterações?</span>
+
+            <div class="row alinhar-centro">
+                <span class="text">Resumo da ação</span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="wrapper" id="confirm-linha-nome">
+                <span class="text">Membro:
+                    <span class="text text--bold" id="confirm-nome">-</span>
+                </span>
+            </div>
+
+            <div class="wrapper" id="confirm-linha-email">
+                <span class="text">E-mail:
+                    <span class="text text--bold" id="confirm-email">-</span>
+                </span>
+            </div>
+
+            <div class="wrapper" id="confirm-linha-cargo">
+                <span class="text">Cargo:
+                    <span class="text text--bold" id="confirm-cargo-antigo">-</span> →
+                    <span class="text text--bold" id="confirm-cargo-novo">-</span>
+                </span>
+            </div>
+
+            <div class="wrapper" id="confirm-linha-codigo">
+                <span class="text">Código:
+                    <span class="text text--bold" id="confirm-codigo">-</span>
+                </span>
+            </div>
+
+            <div class="wrapper">
+                <span class="text" id="confirm-pergunta">Deseja confirmar as alterações acima?</span>
+            </div>
+
+            <div class="row">
+                <button type="button" id="confirm-cancelar" class="button button--danger hv-inverter flex-1">
+                    <i class="fa-solid fa-x"></i> Cancelar
+                </button>
+                <button type="button" id="confirm-aplicar" class="button button--confirm hv-inverter flex-1">
+                    <i class="fa-solid fa-check"></i> <span id="confirm-aplicar-texto">Confirmar alterações</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- conteúdo principal (tudo estático) -->
+    <div class="main">
+        <div class="row row-space-beteween">
+            <span class="title">Cadastro de Membros</span>
+            <button class="button menu-sidebar" onclick="toggleModal('modal-menu')"><i
+                    class="fa-solid fa-bars"></i> Menu</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="container container--1col">
+            <div class="card">
+                <span class="title">Último Código Gerado:</span>
+                <div class="container--1col">
+                    <div class="card card--escuro">
+                        <div class="linha-codigo">
+                            <span class="text text--bold" id="exibicao_codigo">-</span>
+                            <button type="button" class="button hv-inverter" id="btn-copiar" onclick="copiarCodigo()"
+                                disabled><i class="fa-solid fa-copy"></i> Copiar</button>
+                        </div>
+                    </div>
                 </div>
-              </div>
-              <div class="col-md pe-0">
-                <div class="form-floating">
-                  <select class="form-select" id="cargo2_input2">
+            </div>
+        </div>
+
+        <div class="row">
+            <span class="text">Defina o cargo:</span>
+            <div class="wrapper-input">
+                <select id="cargo_input">
+                    <option value="">Escolha uma opção...</option>
                     <option value="1">Gestor</option>
                     <option value="2">Técnico</option>
-                  </select>
-                  <label for="cargo2_input">Cargo</label>
-                </div>
+                    <option value="3">Analista</option>
+                </select>
+                <i class="fa-solid fa-angle-down"></i>
+            </div>
+            <button class="button button--activate hv-elevar" onclick="cadastrarCodigo()">Gerar Código</button>
+        </div>
+
+        
+        <div class="container container--1col container--preencher">
+          <div class="card">
+            <div class="row row-space-beteween">
+              <span class="title">Membros</span>
+              
+              <div class="row">
+                  <div class="wrapper-input" style="background-color: var(--color-bg);">
+                      <i class="fa-solid fa-magnifying-glass"></i>
+                      <input type="text" placeholder="Buscar por e-mail corporativo..." id="ipt_pesquisa"
+                          onblur="listarCodigos()">
+                  </div>
+      
+                  <div class="wrapper-input" style="background-color: var(--color-bg);">
+                      <select id="select_filtro" onchange="listarCodigos()">
+                          <option value="1">Filtrar por cargo</option>
+                          <option value="2">Nome (A-Z)</option>
+                          <option value="3">Nome (Z-A)</option>
+                      </select>
+                      <i class="fa-solid fa-angle-down"></i>
+                  </div>
               </div>
-              <button type="button" class="modal-custom" onclick="atualizar()">Atualizar</button>
-              <button type="submit" id="fechar-popup1" onclick="popup1.close()">Fechar</button>
-            </form>
-          </dialog>
-
+            </div>
+            
+                <div class="lista-rolagem lista-rolagem--membros" id="lista-membros">
+                    <div class="row lista-rolagem__cabecalho">
+                        <div class="wrapper"><span class="text">Nome</span></div>
+                        <div class="wrapper"><span class="text">Cargo</span></div>
+                        <div class="wrapper"><span class="text">Email Corporativo</span></div>
+                        <div class="wrapper"><span class="text">Data de Cadastro</span></div>
+                        <div class="wrapper"><span class="text">Código de ativação</span></div>
+                        <div class="wrapper"><span class="text">Ativo</span></div>
+                        <div class="wrapper coluna-acao"></div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
+    </div>
 
-      <div class="d-flex flex-row">
-        <div class="gap-3 w-75">
-          <div class="input-group gap-0 w-75">
-            <span class="input-group-text">@</span>
-            <input id="ipt_pesquisa" type="text" class="form-control" onblur="listarCodigos()" placeholder="Email Corporativo">
-          </div>
-          <div class="form-floating w-25">
-            <select id="select_filtro" class="form-select text-center" onchange="listarCodigos()">
-              <option value="1">Cargo</option>
-              <option value="2">Nome (A-Z)</option>
-              <option value="3">Nome (Z-A)</option>
-            </select>
-            <label for="select_filtro">Filtrar por</label>
-          </div>
-        </div>
-      </div>
+    <div class="toast-container" id="toast-container"></div>
 
-      <div class="d-flex justify-content-center">
-        <div class=" w-75 h-100 overflow-scroll" style="max-height: 400px;">
-          <table id="tabela_codigos" class="table table-bordered table-striped mb-0">
-            <thead>
-              <tr>
-                <th scope="col">Nome</th>
-                <th scope="col">Cargo</th>
-                <th scope="col">Email Corporativo</th>
-                <th scope="col">Data de Cadastro</th>
-                <th scope="col">Código de ativação</th>
-                <th scope="col">Ativo</th>
-              </tr>
-            </thead>
-            <tbody>
-            </tbody>
-          </table>
-        </div>
-      </div>
-  </main>
-
-  <footer>
-
-  </footer>
+    <!-- só define se o template ainda não tiver a função -->
+    <script>
+        window.toggleModal = window.toggleModal || function (id) {
+            document.getElementById(id).classList.toggle('aberto');
+        };
+    </script>
+    <script src="./js/cadastro-usuario.js"></script>
+    <script>montarSidebar(sessionStorage.CARGO);</script>
 </body>
 
 </html>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="./js/cadastro-usuario.js"></script>
-<script src="js/script_conta.js"></script>

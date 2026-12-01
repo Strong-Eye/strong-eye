@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Localização e previsões</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style-dashboard.css">
+    <script src="./js/utils.js"></script>
+
+</head>
+
+<body>
+    <!-- menu para mobile !NÃO ALTERAR! -->
+    <div class="modal-overlay" id="modal-menu" onclick="if (event.target === this) toggleModal('modal-menu')">
+        <div class="modal-main"></div>
+    </div>
+
+    <!-- sidebar para desktop !NÃO ALTERAR! -->
+    <div class="sidebar" id="sidebar"></div>
+
+    <!-- estrutura para modais, você deve passar a função de toggleModal com o id do overlay no botão ou lugar que você quer que abra -->
+    <div class="modal-overlay" id="modal-personalizado">
+        <div class="modal-main">
+            <!-- aqui funciona igual a main de baixo, pode montar da forma que quiser -->
+        </div>
+    </div>
+
+    <!-- conteúdo principal (tudo estático) -->
+    <!-- <div class="modal-main modal-main--escuro">  -->
+    <!-- ^^^ versão para ter barra de rolagem na dash! só descomentar a linha de cima e comentar a linha de baixo, cuidado que adicionar itens demais sem barra de rolagem quebra tudo^^^ -->
+    <div class="main">
+        <div class="row row-space-beteween">
+            <span class="title">Localização e Previsões</span>
+        </div>
+        <div class="divider"></div>
+        <div class="container container--3col">
+            <div class="card">
+                <span class="title">Meus radares
+                </span>
+                <span class="text text--bold" id="totalRadares">0</span>
+                <span class="text">Radares atribuídos</span>
+            </div>
+
+            <div class="card">
+                <span class="title">Radares críticos
+                </span>
+                <span class="text text--bold" id="totalCriticos">0</span>
+                <span class="text">Prioridade máxima</span>
+            </div>
+
+            <div class="card">
+                <span class="title">Radares importantes
+                </span>
+                <span class="text text--bold" id="totalImportantes">0</span>
+                <span class="text">Exigem atenção</span>
+            </div>
+        </div>
+
+        <div class="container container--1col container--preencher">
+            <div class="card card--grande">
+                <div id="mapa"></div>
+            </div>
+        </div>
+        
+        <div class="container container--2col">
+            <div class="card">
+                <span class="title">Data e hora do alerta</span>
+                <span class="text text--bold" id="horarioAlerta"></span>
+                <span class="text">Data e hora em que o alerta foi disparado</span>
+            </div>
+
+            <div class="card">
+                <span class="title">Distância KM</span>
+                <span class="text text--bold" id="distanciaKm"></span>
+                <span class="text">De você ao radar</span>
+            </div>
+
+            <div class="card">
+                <span class="title">Tempo médio de manutenção</span>
+                <span class="text text--bold" id="tempoManutencao"></span>
+                <span class="text">Tempo estimativo</span>
+            </div>
+
+            <div class="card">
+                <span class="title">Componentes em alerta</span>
+                <span class="text text--bold" id="componentesAlerta"></span>
+            </div>
+        </div>
+    </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="./js/dashboard-localizacao.js"></script>
+<script>
+    montarSidebar(sessionStorage.CARGO)
+</script>
+</body>
+</html>
