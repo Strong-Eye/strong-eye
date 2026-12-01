@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/assets/img/LOGO.png" alt="Logo do Strong Eye" width="320">
+  <img src="https://raw.githubusercontent.com/Strong-Eye/strong-eye/main/public/assets/icon/logo.png" alt="Logo do Strong Eye" width="320">
 </p>
 
 <h1 align="center">Strong Eye</h1>
