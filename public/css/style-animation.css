@@ -1,0 +1,184 @@
+/* ===== Modais: posicionamento ===== */
+.modal-overlay--centro {
+    align-items: center;
+    justify-content: center;
+    z-index: 1001;
+}
+
+#modal-menu { z-index: 1001; }
+
+/* Fica acima dos outros modais (ex.: card de confirmação) */
+.modal-overlay--topo { z-index: 1002; }
+
+#modal-editar-radar { left: 260px; }
+
+/* ===== Card interno dos modais (editar / confirmar) ===== */
+.modal-card {
+    width: 550px;
+    max-width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    gap: 15px;
+}
+
+/* ===== Área dos sliders (modal de edição) ===== */
+#area-sliders {
+    display: none;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#area-sliders.visivel {
+    display: flex;
+    animation: slider-entrada .25s ease;
+}
+
+.slider-param {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    margin-top: 10px;
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+    background: #4a5568;
+}
+
+.slider-param::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid var(--slider-cor, #1578FA);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
+    transition: transform .15s;
+}
+
+.slider-param::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid var(--slider-cor, #1578FA);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
+}
+
+.slider-param::-moz-range-track { background: transparent; }
+
+.slider-param:hover::-webkit-slider-thumb,
+.slider-param:active::-webkit-slider-thumb { transform: scale(1.15); }
+
+.slider-param:focus-visible { box-shadow: 0 0 0 3px rgba(21, 120, 250, .35); }
+
+#slider-chamados { --slider-cor: #C84042; }
+#slider-alertas { --slider-cor: #F5A524; }
+
+/* ===== Animações de abertura dos modais ===== */
+.modal-overlay.aberto { animation: overlay-fade .2s ease-out; }
+
+.modal-overlay.aberto > .modal-main,
+.modal-overlay.aberto > .card { animation: modal-subir .28s cubic-bezier(.2, .8, .2, 1); }
+
+@keyframes slider-entrada {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes modal-subir {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes overlay-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ===== Toast (aviso de sucesso/erro) ===== */
+.toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.toast {
+    --toast-cor: #40C84F;
+    --toast-duracao: 3500ms;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 260px;
+    max-width: 340px;
+    padding: 16px 18px 20px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background-color: #1b1f28;
+    border: 1px solid #2a2f3a;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+    pointer-events: auto;
+    cursor: pointer;
+    animation: toast-entrada .3s cubic-bezier(.2, .8, .2, 1);
+}
+
+.toast i { color: var(--toast-cor); font-size: 20px; }
+
+.toast::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    width: 100%;
+    background-color: var(--toast-cor);
+    transform-origin: left;
+    animation: toast-barra var(--toast-duracao) linear forwards;
+}
+
+.toast:hover::after { animation-play-state: paused; }
+
+.toast--erro { --toast-cor: #C84042; }
+
+.toast--saindo { animation: toast-saida .25s ease-in forwards; }
+
+@keyframes toast-entrada {
+    from { opacity: 0; transform: translateY(-14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toast-saida {
+    to { opacity: 0; transform: translateX(24px); }
+}
+
+@keyframes toast-barra {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
+/* ===== Responsivo ===== */
+@media (max-width: 1070px) {
+    #modal-editar-radar { left: 0; }
+    .modal-overlay { padding: 16px; }
+    .toast-container { top: 16px; right: 16px; left: 16px; }
+    .toast { max-width: none; }
+}
+
+/* ===== Acessibilidade: reduz movimento ===== */
+@media (prefers-reduced-motion: reduce) {
+    .modal-overlay.aberto,
+    .modal-overlay.aberto > .modal-main,
+    .modal-overlay.aberto > .card,
+    #area-sliders.visivel { animation: none; }
+}

@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <link rel="stylesheet" href="../css/style-dashboard.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="./js/utils.js"></script>
 
     <style>
         .radar-legenda {
@@ -37,59 +38,20 @@
 </head>
 
 <body>
-    <div class="modal-overlay" id="modal-menu">
-        <div class="modal-main">
-            <div class="wrapper-top">
-                <div class="row row-space-beteween">
-                    <img class="logo" src="../assets/icon/LOGO.png" alt="Strong Eye">
-                    <span class="modal-overlay-fechar" onclick="toggleModal('modal-menu')"><i class="fa-solid fa-x"></i></span>
-                </div>
-                <div class="divider"></div>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i> Home</a>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-layer-group"></i> Gerenciamento de Radares</a>
-                <a class="sidebar-label sidebar-label--activate" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
-            </div>
-
-            <div class="wrapper-bottom">
-                <div class="sidebar-user-row">
-                    <i class="fa-solid fa-circle-user sidebar-user-icon"></i>
-                    <div class="wrapper">
-                        <span class="text text--bold">Bruna Leal</span>
-                        <span class="text text--light">bruna.leal@strongeye.com</span>
-                    </div>
-                    <i class="fa-solid fa-ellipsis-vertical"></i>
-                </div>
-            </div>
-        </div>
+    <div class="modal-overlay" id="modal-menu" onclick="if (event.target === this) toggleModal('modal-menu')">
+        <div class="modal-main"></div>
     </div>
 
-    <div class="sidebar">
-        <div class="wrapper-top">
-            <img src="../assets/icon/LOGO.png" alt="Strong Eye">
-            <div class="divider"></div>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i> Home</a>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-layer-group"></i> Gerenciamento de Radares</a>
-            <a class="sidebar-label sidebar-label--activate" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
-        </div>
-
-        <div class="wrapper-bottom">
-            <div class="sidebar-user-row">
-                <i class="fa-solid fa-circle-user sidebar-user-icon"></i>
-                <div class="wrapper">
-                    <span class="text text--bold">Bruna Leal</span>
-                    <span class="text text--light text--smallest">bruna.leal@strongeye.com</span>
-                </div>
-                <i class="fa-solid fa-ellipsis-vertical"></i>
-            </div>
-        </div>
-    </div>
+    <div class="sidebar" id="sidebar"></div>
 
     <div class="main">
         <div class="row row-space-beteween">
-            <span class="title">Dashboard - Incidentes</span>
-            <button type="button" class="menu-sidebar button" onclick="toggleModal('modal-menu')">Menu</button>
+            <div class="grupo-titulo">
+                <span class="title">Dashboard - Incidentes</span>
+            </div>
+            <div class="row">
+                <button type="button" class="menu-sidebar button" onclick="toggleModal('modal-menu')"><i class="fa-solid fa-bars"></i>Menu</button>
+            </div>
         </div>
 
         <div class="divider"></div>
@@ -138,21 +100,24 @@
                     </div>
                 </div>
             </div>
-
             <div class="card">
-                <span class="title">Alertas (24h)</span>
+                <span class="title">Conflitos na Operação</span>
                 <div class="container container--3col">
                     <div class="card card--escuro">
-                        <span class="text">Qnt. Alertas</span>
-                        <span class="text text--bold" id="alerta-quantidade-value">-</span>
+                        <span class="text">Falsos alertas</span>
+                        <span class="text text--bold" id="falsos-alertas-value">-</span>
+                        <span class="text text--light">Alertas que não geraram chamados</span>
                     </div>
                     <div class="card card--escuro">
-                        <span class="text">Chamados</span>
-                        <span class="text text--bold" id="alerta-chamados-value">-</span>
+                        <span class="text">Reincidências</span>
+                        <span class="text text--bold" id="reincidencias-value">-</span>
+                        <span class="text text--light">Chamados no mesmo componente</span>
+
                     </div>
                     <div class="card card--escuro">
-                        <span class="text">Concluídos</span>
-                        <span class="text text--bold" id="alerta-concluidos-value">-</span>
+                        <span class="text">Tempo médio entre chamados</span>
+                        <span class="text text--bold" id="tempo-medio-chamado-value">-</span>
+                        <span class="text text--light">Reincidências (7 dias)</span>
                     </div>
                 </div>
             </div>
@@ -172,32 +137,15 @@
                 <div class="container-chart"><canvas id="causas-chart-rosca"></canvas></div>
             </div>
         </div>
-
-        <div class="container container--3col">
-            <div class="card">
-                <span class="title">Falsos alertas</span>
-                <span class="text text--bold" id="falsos-alertas-value">-</span>
-            </div>
-
-            <div class="card">
-                <span class="title">Reincidências (7 dias)</span>
-                <span class="text text--bold" id="reincidencias-value">-</span>
-            </div>
-
-            <div class="card">
-                <span class="title">Tempo médio entre chamados</span>
-                <span class="text text--bold" id="tempo-medio-chamado-value">-</span>
-            </div>
-        </div>
     </div>
 
     <script>
-        const idEmpresa = sessionStorage.getItem('ID_EMPRESA');
+        let idEmpresa = sessionStorage.getItem('ID_EMPRESA');
 
-        const CORES = { cpu: '#1578FA', ram: '#40C84F', disco: '#F5A524', rede: '#C84042' };
-        const COR_PADRAO = '#8a97ad';
+        let CORES = { cpu: '#1578FA', ram: '#40C84F', disco: '#F5A524', rede: '#C84042' };
+        let COR_PADRAO = '#8a97ad';
 
-        const KPIS = [
+        let KPIS = [
             ['mttd-value', 'mttdMin', ' min'],
             ['mtta-value', 'mttaMin', ' min'],
             ['mttr-value', 'mttrMin', ' min'],
@@ -206,18 +154,17 @@
             ['tempo-medio-chamado-value', 'tempoMedioEntreChamadosMin', ' min']
         ];
 
-        const seriesOcultas = new Set();
+        let seriesOcultas = new Set();
         let series = [];
         let linhaChart;
         let roscaChart;
 
-        const toggleModal = (id) => document.getElementById(id).classList.toggle('aberto');
-        const corDe = (nome) => CORES[String(nome).toLowerCase()] || COR_PADRAO;
-        const definirTexto = (id, texto) => { document.getElementById(id).textContent = texto; };
-        const formatarKpi = (valor, sufixo) => valor != null ? `${Number(valor).toFixed(1)}${sufixo}` : '-';
+        let corDe = (nome) => CORES[String(nome).toLowerCase()] || COR_PADRAO;
+        let definirTexto = (id, texto) => { document.getElementById(id).textContent = texto; };
+        let formatarKpi = (valor, sufixo) => valor != null ? `${Number(valor).toFixed(1)}${sufixo}` : '-';
 
         async function postarJson(rota, corpo = {}) {
-            const resposta = await fetch(rota, {
+            let resposta = await fetch(rota, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ empresaServer: idEmpresa, ...corpo })
@@ -229,66 +176,62 @@
 
         async function carregarKpis() {
             try {
-                const dados = await postarJson('/incidentes/kpis');
+                let dados = await postarJson('/incidentes/kpis');
 
-                KPIS.forEach(([id, chave, sufixo]) => definirTexto(id, formatarKpi(dados[chave], sufixo)));
+                for (let i = 0; i < KPIS.length; i++) {
+                    let [id, chave, sufixo] = KPIS[i];
+                    definirTexto(id, formatarKpi(dados[chave], sufixo));
+                }
                 definirTexto('reincidencias-value', dados.reincidenciasRadares ?? '-');
             } catch (erro) {
                 console.error('Erro ao carregar KPIs:', erro);
             }
         }
 
-        async function carregarAlertas24h() {
-            try {
-                const dados = await postarJson('/incidentes/alertas24h');
-
-                definirTexto('alerta-quantidade-value', dados.alertas ?? 0);
-                definirTexto('alerta-chamados-value', dados.chamados ?? 0);
-                definirTexto('alerta-concluidos-value', dados.resolvidos ?? 0);
-            } catch (erro) {
-                console.error('Erro ao carregar alertas 24h:', erro);
-            }
-        }
-
         function criarLinhaFila(colunas) {
-            const linha = document.createElement('div');
+            let linha = document.createElement('div');
             linha.className = 'row';
 
-            colunas.forEach((texto) => {
-                const coluna = document.createElement('div');
+            for (let i = 0; i < colunas.length; i++) {
+                let texto = colunas[i];
+                let coluna = document.createElement('div');
                 coluna.className = 'wrapper';
 
-                const span = document.createElement('span');
+                let span = document.createElement('span');
                 span.className = 'text text--bold';
                 span.textContent = texto ?? '-';
 
                 coluna.appendChild(span);
                 linha.appendChild(coluna);
-            });
+            }
 
             return linha;
         }
 
         function renderizarFila(chamados) {
-            const lista = document.getElementById('lista-fila-prioridade');
-            lista.querySelectorAll('.row:not(.lista-rolagem__cabecalho)').forEach((linha) => linha.remove());
+            let lista = document.getElementById('lista-fila-prioridade');
+            let linhasAntigas = lista.querySelectorAll('.row:not(.lista-rolagem__cabecalho)');
+            for (let i = 0; i < linhasAntigas.length; i++) {
+                linhasAntigas[i].remove();
+            }
 
             if (chamados.length === 0) {
-                const vazio = document.createElement('div');
+                let vazio = document.createElement('div');
                 vazio.className = 'row';
                 vazio.innerHTML = '<span class="text">Nenhum chamado na fila.</span>';
                 lista.appendChild(vazio);
                 return;
             }
 
-            chamados.forEach((chamado, i) => {
+            for (let i = 0; i < chamados.length; i++) {
+                let chamado = chamados[i];
                 lista.appendChild(criarLinhaFila([i + 1, chamado.radar, chamado.prioridade, chamado.jira, chamado.status]));
-            });
+            }
         }
 
         async function carregarFilaPrioridade() {
             try {
-                const dados = await postarJson('/incidentes/filaPrioridade', { limite: 20 });
+                let dados = await postarJson('/incidentes/filaPrioridade', { limite: 20 });
                 renderizarFila(dados.filaPrioridade ?? []);
             } catch (erro) {
                 console.error('Erro ao carregar fila de prioridade:', erro);
@@ -296,8 +239,8 @@
         }
 
         function criarLinhasMultiplas(canvasID, listaSeries) {
-            const labels = listaSeries[0]?.horarios ?? [];
-            const maxValor = Math.max(1, ...listaSeries.flatMap((s) => s.valores));
+            let labels = listaSeries[0]?.horarios ?? [];
+            let maxValor = Math.max(1, ...listaSeries.flatMap((s) => s.valores));
 
             return new Chart(document.getElementById(canvasID), {
                 type: 'line',
@@ -349,18 +292,18 @@
         }
 
         function alternarSerie(nome) {
-            const ocultando = !seriesOcultas.has(nome);
+            let ocultando = !seriesOcultas.has(nome);
 
             if (ocultando) seriesOcultas.add(nome);
             else seriesOcultas.delete(nome);
 
-            const indiceLinha = linhaChart.data.datasets.findIndex((d) => d.label === nome);
+            let indiceLinha = linhaChart.data.datasets.findIndex((d) => d.label === nome);
             if (indiceLinha !== -1) {
                 linhaChart.setDatasetVisibility(indiceLinha, !ocultando);
                 linhaChart.update();
             }
 
-            const indiceFatia = roscaChart.data.labels.findIndex((label) => label.toUpperCase() === nome);
+            let indiceFatia = roscaChart.data.labels.findIndex((label) => label.toUpperCase() === nome);
             if (indiceFatia !== -1) {
                 roscaChart.toggleDataVisibility(indiceFatia);
                 roscaChart.update();
@@ -368,11 +311,12 @@
         }
 
         function criarLegendaUnica(containerID) {
-            const container = document.getElementById(containerID);
+            let container = document.getElementById(containerID);
             container.replaceChildren();
 
-            series.forEach((s) => {
-                const item = document.createElement('div');
+            for (let i = 0; i < series.length; i++) {
+                let s = series[i];
+                let item = document.createElement('div');
                 item.className = 'legenda-item';
                 item.innerHTML = `
                     <span class="legenda-cor" style="background-color: ${s.cor}"></span>
@@ -384,16 +328,16 @@
                 };
 
                 container.appendChild(item);
-            });
+            }
         }
 
         async function carregarGraficoAlertas() {
             try {
-                const dados = await postarJson('/incidentes/alertasPorHora');
+                let dados = await postarJson('/incidentes/alertasPorHora');
 
                 series = dados.map((item) => {
-                    const [nome] = Object.keys(item);
-                    const leituras = item[nome];
+                    let [nome] = Object.keys(item);
+                    let leituras = item[nome];
 
                     return {
                         nome: nome.toUpperCase(),
@@ -413,7 +357,7 @@
 
         async function carregarCausasIncidentes() {
             try {
-                const dados = await postarJson('/incidentes/causasIncidentes');
+                let dados = await postarJson('/incidentes/causasIncidentes');
 
                 roscaChart.data.labels = dados.map((item) => item.componente);
                 roscaChart.data.datasets[0].data = dados.map((item) => Number(item.total) || 0);
@@ -434,9 +378,9 @@
         }
 
         carregarKpis();
-        carregarAlertas24h();
         carregarFilaPrioridade();
         inicializarGraficos();
+        montarSidebar(sessionStorage.CARGO)
     </script>
 </body>
 

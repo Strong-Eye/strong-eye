@@ -12,33 +12,8 @@
 
 <body>
     <!-- menu para mobile !NÃO ALTERAR! -->
-    <div class="modal-overlay" id="modal-menu">
-        <div class="modal-main">
-            <div class="wrapper-top">
-                <div class="row row-space-beteween">
-                    <img class="logo" src="../assets/icon/LOGO.png" alt="">
-                    <span class="modal-overlay-fechar" onclick="toggleModal('modal-menu')"><i
-                            class="fa-solid fa-x"></i></span>
-                </div>
-                <div class="divider"></div>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i>Home</a>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
-                <a class="sidebar-label sidebar-label-activate" href=""><i
-                        class="fa-solid fa-layer-group"></i>Gerenciamento de Radares</a>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
-            </div>
-
-            <div class="wrapper-bottom">
-                <div class="sidebar-user-row">
-                    <i class="fa-solid fa-circle-user sidebar-user-icon"></i>
-                    <div class="wrapper">
-                        <span class="text text--bold">Bruna Leal</span>
-                        <span class="text text--light">bruna.leal@strongeye.com</span>
-                    </div>
-                    <i class="fa-solid fa-ellipsis-vertical"></i>
-                </div>
-            </div>
-        </div>
+    <div class="modal-overlay" id="modal-menu" onclick="if (event.target === this) toggleModal('modal-menu')">
+        <div class="modal-main"></div>
     </div>
 
     <!-- sidebar para desktop !NÃO ALTERAR! -->

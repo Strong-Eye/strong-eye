@@ -310,10 +310,6 @@ VALUES
 ('02011000', 'Avenida Cruzeiro do Sul', 'Santana', 'Sao Paulo', 'SP', 'Sao Paulo'),
 ('01527000', 'Avenida do Estado', 'Cambuci', 'Sao Paulo', 'SP', 'Sao Paulo');
 
-INSERT INTO endereco_empresa
-(fk_empresa, fk_endereco, numero, complemento)
-VALUES
-(1, '01310100', '1000', 'Sede administrativa');
 
 INSERT INTO endereco_radar
 (fk_radar, fk_endereco, km, complemento)
@@ -567,3 +563,49 @@ INSERT INTO resumo_diario_radar (fk_radar, data_referencia, minutos_previstos, m
 (3, '2026-11-29', 1440, 0, 0),
 (3, '2026-11-30', 1440, 0, 0),
 (3, '2026-12-01', 600, 0, 0);
+
+INSERT INTO endereco_empresa (fk_empresa, fk_endereco, numero, complemento)
+VALUES (1, '01310100', '1000', 'Sede administrativa');
+
+INSERT INTO contratos_sla (id, fk_empresa, meta_disponibilidade, meta_prazo, multa_por_hora, multa_por_chamado)
+VALUES (1, 1, 99.5, 95.0, 250.00, 100.00);
+
+INSERT INTO prazos_sla (fk_contrato, prioridade, prazo_horas)
+VALUES
+(1, 1, 2),
+(1, 2, 4);
+
+UPDATE codigo_ativacao
+SET fk_criado_por_usuario = 1
+WHERE id = 3 AND fk_criado_por_usuario IS NULL;
+
+INSERT INTO resumo_diario_radar (fk_radar, data_referencia, minutos_previstos, minutos_sem_leitura, minutos_manutencao) VALUES
+(1, '2026-06-03', 1440, 123, 0),
+(1, '2026-06-26', 1440, 123, 0),
+(1, '2026-07-02', 1440, 158, 0),
+(1, '2026-07-22', 1440, 158, 0),
+(1, '2026-08-05', 1440, 151, 0),
+(1, '2026-08-27', 1440, 150, 0),
+(1, '2026-09-01', 1440, 168, 0),
+(1, '2026-09-21', 1440, 168, 0),
+(1, '2026-10-04', 1440, 139, 0),
+(1, '2026-10-24', 1440, 139, 0),
+(1, '2026-11-03', 1440, 120, 0),
+(1, '2026-11-08', 1440, 90, 0),
+(1, '2026-11-14', 1440, 90, 0),
+(2, '2026-06-19', 1440, 123, 0),
+(2, '2026-07-15', 1440, 158, 0),
+(2, '2026-08-20', 1440, 151, 0),
+(2, '2026-09-14', 1440, 168, 0),
+(2, '2026-10-17', 1440, 139, 0),
+(2, '2026-11-16', 1440, 80, 0),
+(3, '2026-06-11', 1440, 123, 0),
+(3, '2026-07-09', 1440, 158, 0),
+(3, '2026-07-28', 1440, 158, 0),
+(3, '2026-08-13', 1440, 151, 0),
+(3, '2026-09-08', 1440, 168, 0),
+(3, '2026-09-27', 1440, 170, 0),
+(3, '2026-10-10', 1440, 139, 0),
+(3, '2026-10-30', 1440, 140, 0),
+(3, '2026-11-10', 1440, 80, 0),
+(3, '2026-11-19', 1440, 80, 0);

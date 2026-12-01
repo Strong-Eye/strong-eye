@@ -266,6 +266,9 @@ function limparEndereco(endereco) {
         if (/^pr[oó]ximo/i.test(parte)) {
             return false;
         }
+        if (/^Sentido/i.test(parte)) {
+            return false;
+        }
 
         //Se encontrar, retorna false e remove a informação.
         return parte !== "";

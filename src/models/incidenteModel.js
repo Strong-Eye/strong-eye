@@ -88,19 +88,6 @@ function buscarTempoMedioEntreChamados(id_empresa) {
     return database.executar(instrucaoSql, [id_empresa]);
 }
 
-// Última sincronização com o Jira (base do selo "desatualizado").
-function buscarUltimaAtualizacao(id_empresa) {
-    console.log("ACESSEI O INCIDENTE MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function buscarUltimaAtualizacao():");
-    var instrucaoSql = `
-        SELECT MAX(c.data_atualizacao) AS atualizadoEm
-        FROM chamados c
-        JOIN radares r ON r.id = c.fk_radar
-        WHERE r.fk_empresa = ?;
-    `;
-    console.log("Executando a instrução SQL: \n" + instrucaoSql);
-    return database.executar(instrucaoSql, [id_empresa]);
-}
-
 // Card "Alertas (24h)".
 function buscarAlertas24h(id_empresa) {
     console.log("ACESSEI O INCIDENTE MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function buscarAlertas24h():");
@@ -235,13 +222,10 @@ function buscarFalsosAlertas(id_empresa) {
 }
 
 module.exports = {
-    JANELA_KPI_DIAS,
-    JANELA_REINCIDENCIA_DIAS,
     buscarTemposMedios,
     buscarBaseMtbf,
     buscarReincidencias,
     buscarTempoMedioEntreChamados,
-    buscarUltimaAtualizacao,
     buscarAlertas24h,
     buscarFilaPrioridade,
     buscarAlertasPorComponenteHora,

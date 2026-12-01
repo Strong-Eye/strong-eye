@@ -11,11 +11,6 @@ function numero(valor) {
     return Number.isFinite(n) ? n : null;
 }
 
-// Converte datas para ISO.
-function paraIso(data) {
-    return data ? new Date(data).toISOString() : null;
-}
-
 // KPIs gerais.
 function kpis(req, res) {
     var empresa = req.body.empresaServer;
@@ -29,7 +24,6 @@ function kpis(req, res) {
         incidenteModel.buscarBaseMtbf(empresa),
         incidenteModel.buscarReincidencias(empresa),
         incidenteModel.buscarTempoMedioEntreChamados(empresa),
-        incidenteModel.buscarUltimaAtualizacao(empresa),
         incidenteModel.buscarFalsosAlertas(empresa)
     ])
         .then(function (resultados) {
@@ -37,8 +31,7 @@ function kpis(req, res) {
             var mtbf = resultados[1][0] || {};
             var reinc = resultados[2][0] || {};
             var entre = resultados[3][0] || {};
-            var ultima = resultados[4][0] || {};
-            var falsos = resultados[5][0] || {};
+            var falsos = resultados[4][0] || {};
 
             // MTBF em horas.
             var minutosOperacao = numero(mtbf.minutosOperacao);
@@ -67,8 +60,6 @@ function kpis(req, res) {
                 : 0;
 
             res.json({
-                janelaDias: incidenteModel.JANELA_KPI_DIAS,
-
                 // Indicadores de tempo.
                 mttdMin: numero(tempos.mttdMin),
                 mttaMin: numero(tempos.mttaMin),
@@ -80,9 +71,7 @@ function kpis(req, res) {
                 reincidenciasRadares: numero(reinc.radares),
 
                 // Intervalo entre chamados.
-                tempoMedioEntreChamadosMin: numero(entre.minutos),
-
-                atualizadoEm: paraIso(ultima.atualizadoEm)
+                tempoMedioEntreChamadosMin: numero(entre.minutos)
             });
         })
         .catch(function (erro) {
@@ -103,18 +92,15 @@ function alertas24h(req, res) {
     }
 
     Promise.all([
-        incidenteModel.buscarAlertas24h(empresa),
-        incidenteModel.buscarUltimaAtualizacao(empresa)
+        incidenteModel.buscarAlertas24h(empresa)
     ])
         .then(function (resultados) {
             var linha = resultados[0][0] || {};
-            var ultima = resultados[1][0] || {};
 
             res.json({
                 alertas: numero(linha.alertas),
                 chamados: numero(linha.chamados),
-                resolvidos: numero(linha.resolvidos),
-                atualizadoEm: paraIso(ultima.atualizadoEm)
+                resolvidos: numero(linha.resolvidos)
             });
         })
         .catch(function (erro) {
@@ -176,7 +162,8 @@ function buscarAlertasPorComponenteHora(req, res) {
         .then(function (resultado) {
             var agrupados = {};
 
-            resultado.forEach(function (linha) {
+            for (var i = 0; i < resultado.length; i++) {
+                var linha = resultado[i];
                 if (!agrupados[linha.componente]) {
                     agrupados[linha.componente] = [];
                 }
@@ -188,7 +175,7 @@ function buscarAlertasPorComponenteHora(req, res) {
 
                     valor: numero(linha.quantidade)
                 });
-            });
+            }
 
             var json = Object.entries(agrupados).map(
                 function ([componente, leituras]) {

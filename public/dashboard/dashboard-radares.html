@@ -8,6 +8,8 @@
     <link rel="icon" href="../assets/icon/logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <link rel="stylesheet" href="../css/style-dashboard.css">
+    <link rel="stylesheet" href="../css/style-animation.css">
+    <script src="./js/utils.js"></script>
 
     <style>
         .resumo-radares { color: #ffffff; }
@@ -82,98 +84,6 @@
         .radar-status-alerta { color: #F5A524; background-color: #50402F31; }
         .radar-status-offline { color: #C84042; background-color: #502F2F31; }
 
-        .modal-overlay--centro {
-            align-items: center;
-            justify-content: center;
-            z-index: 1001;
-        }
-
-        .modal-overlay--topo { z-index: 1002; }
-
-        #modal-editar-radar { left: 260px; }
-
-        .modal-card {
-            width: 550px;
-            max-width: 100%;
-            max-height: 100%;
-            overflow-y: auto;
-            gap: 15px;
-        }
-
-        #area-sliders {
-            display: none;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        #area-sliders.visivel {
-            display: flex;
-            animation: slider-entrada .25s ease;
-        }
-
-        .slider-param {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 8px;
-            margin-top: 10px;
-            border-radius: 999px;
-            outline: none;
-            cursor: pointer;
-            background: #4a5568;
-        }
-
-        .slider-param::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #ffffff;
-            border: 3px solid var(--slider-cor, #1578FA);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
-            transition: transform .15s;
-        }
-
-        .slider-param::-moz-range-thumb {
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: #ffffff;
-            border: 3px solid var(--slider-cor, #1578FA);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
-        }
-
-        .slider-param::-moz-range-track { background: transparent; }
-
-        .slider-param:hover::-webkit-slider-thumb,
-        .slider-param:active::-webkit-slider-thumb { transform: scale(1.15); }
-
-        .slider-param:focus-visible { box-shadow: 0 0 0 3px rgba(21, 120, 250, .35); }
-
-        #slider-chamados { --slider-cor: #C84042; }
-        #slider-alertas { --slider-cor: #F5A524; }
-
-        .modal-overlay.aberto { animation: overlay-fade .2s ease-out; }
-
-        .modal-overlay.aberto > .modal-main,
-        .modal-overlay.aberto > .card { animation: modal-subir .28s cubic-bezier(.2, .8, .2, 1); }
-
-        @keyframes slider-entrada {
-            from { opacity: 0; transform: translateY(-6px); }
-            to { opacity: 1; transform: none; }
-        }
-
-        @keyframes modal-subir {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes overlay-fade {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
         .toast-container {
             position: fixed;
             top: 24px;
@@ -246,68 +156,16 @@
         @media (max-width: 1070px) {
             .toast-container { top: 16px; right: 16px; left: 16px; }
             .toast { max-width: none; }
-            #modal-editar-radar { left: 0; }
-            .modal-overlay { padding: 16px; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .modal-overlay.aberto,
-            .modal-overlay.aberto > .modal-main,
-            .modal-overlay.aberto > .card,
-            #area-sliders.visivel { animation: none; }
         }
     </style>
 </head>
 
 <body>
-    <div class="modal-overlay" id="modal-menu">
-        <div class="modal-main">
-            <div class="wrapper-top">
-                <div class="row row-space-beteween">
-                    <img class="logo" src="../assets/icon/LOGO.png" alt="Strong Eye">
-                    <span class="modal-overlay-fechar" onclick="toggleModal('modal-menu')"><i class="fa-solid fa-x"></i></span>
-                </div>
-                <div class="divider"></div>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i> Home</a>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
-                <a class="sidebar-label sidebar-label--activate" href=""><i class="fa-solid fa-layer-group"></i> Gerenciamento de Radares</a>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
-            </div>
-
-            <div class="wrapper-bottom">
-                <div class="sidebar-user-row">
-                    <i class="fa-solid fa-circle-user sidebar-user-icon"></i>
-                    <div class="wrapper">
-                        <span class="text text--bold">Bruna Leal</span>
-                        <span class="text text--light">bruna.leal@strongeye.com</span>
-                    </div>
-                    <i class="fa-solid fa-ellipsis-vertical"></i>
-                </div>
-            </div>
-        </div>
+    <div class="modal-overlay" id="modal-menu" onclick="if (event.target === this) toggleModal('modal-menu')">
+        <div class="modal-main"></div>
     </div>
 
-    <div class="sidebar">
-        <div class="wrapper-top">
-            <img src="../assets/icon/LOGO.png" alt="Strong Eye">
-            <div class="divider"></div>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i> Home</a>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
-            <a class="sidebar-label sidebar-label--activate" href=""><i class="fa-solid fa-layer-group"></i> Gerenciamento de Radares</a>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
-        </div>
-
-        <div class="wrapper-bottom">
-            <div class="sidebar-user-row">
-                <i class="fa-solid fa-circle-user sidebar-user-icon"></i>
-                <div class="wrapper">
-                    <span class="text text--bold">Bruna Leal</span>
-                    <span class="text text--light text--smallest">bruna.leal@strongeye.com</span>
-                </div>
-                <i class="fa-solid fa-ellipsis-vertical"></i>
-            </div>
-        </div>
-    </div>
+    <div class="sidebar" id="sidebar"></div>
 
     <div class="modal-overlay modal-overlay--centro" id="modal-editar-radar">
         <div class="card modal-card">
@@ -366,6 +224,9 @@
                     <span class="title" id="modal-radar-nome">-</span>
                     <button type="button" class="button button--activate hv-elevar" onclick="abrirEdicao()">
                         <i class="fa-solid fa-wrench"></i> Editar Parâmetros
+                    </button>
+                    <button type="button" class="button button--activate hv-elevar" onclick="redirecionamentoProcessos()">
+                        <i class="fa-solid fa-gear"></i> Conferir processos
                     </button>
                 </div>
                 <span class="modal-overlay-fechar" onclick="fecharModalRadar()"><i class="fa-solid fa-x"></i></span>
@@ -453,7 +314,7 @@
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <input type="text" placeholder="Buscar..." id="input-buscar-radar">
                 </div>
-                <button type="button" class="menu-sidebar button" onclick="toggleModal('modal-menu')">Menu</button>
+                <button type="button" class="menu-sidebar button" onclick="toggleModal('modal-menu')"><i class="fa-solid fa-bars"></i>Menu</button>
             </div>
         </div>
 
@@ -487,7 +348,6 @@
         let modalCharts = {};
         window.dados_radares = window.dados_radares || [];
 
-        let toggleModal = (id) => document.getElementById(id).classList.toggle('aberto');
         let temLeitura = (valor) => valor !== undefined && valor !== null;
         let fmt = (v) => temLeitura(v) ? `${Math.round(v * 10) / 10}%` : '-';
         let classeStatus = (status) => `radar-status-${String(status ?? 'offline').toLowerCase()}`;
@@ -562,7 +422,8 @@
             let container = document.getElementById(containerID);
             container.replaceChildren();
 
-            chart.data.datasets.forEach((dataset, i) => {
+            for (let i = 0; i < chart.data.datasets.length; i++) {
+                let dataset = chart.data.datasets[i];
                 let item = document.createElement('div');
                 item.className = 'legenda-item';
                 item.innerHTML = `
@@ -577,7 +438,7 @@
                 };
 
                 container.appendChild(item);
-            });
+            }
         }
 
         function criarLinhasMultiplas(canvasID, legendaID, labels, series) {
@@ -681,7 +542,8 @@
             let container = document.getElementById('container-cards');
             container.replaceChildren();
 
-            dados.forEach((radar) => {
+            for (let i = 0; i < dados.length; i++) {
+                let radar = dados[i];
                 let caixa = (chave) => {
                     if (!temLeitura(radar[chave])) return '';
                     return `
@@ -707,10 +569,11 @@
                     </div>
                 `);
 
-                COMPONENTES.forEach((chave) => {
+                for (let j = 0; j < COMPONENTES.length; j++) {
+                    let chave = COMPONENTES[j];
                     if (temLeitura(radar[chave])) criarBarra(`radar-chart-${chave}-${radar.id}`, radar[chave]);
-                });
-            });
+                }
+            }
         }
 
         function buscarRadar(termo, tipoBusca, dados) {
@@ -783,13 +646,14 @@
             fetch(`/radar/buscarParametros/${fkRadar}`)
                 .then(r => r.ok ? r.json() : Promise.reject(r.status))
                 .then(params => {
-                    params.forEach(p => {
+                    for (let i = 0; i < params.length; i++) {
+                        let p = params[i];
                         let opt = document.createElement('option');
                         opt.value = p.fk_componente;
                         opt.textContent = p.nome || p.componente || `Componente ${p.fk_componente}`;
                         opt.dataset.param = JSON.stringify(p);
                         select.appendChild(opt);
-                    });
+                    }
                 })
                 .catch(err => console.error('Erro ao buscar parâmetros do radar', err));
 
@@ -880,7 +744,10 @@
 
         function abrirModalRadar(id) {
             let radar = window.dados_radares.find(r => Number(r.id) === Number(id));
+
             document.getElementById('modal-radar').classList.add('aberto');
+            // Salva o id do radar aberto no sessionStorage conforme solicitado
+            try { sessionStorage.setItem('RADAR_ID', String(id)); } catch (e) { console.warn('Não foi possível salvar RADAR_ID no sessionStorage', e); }
             if (!radar) {
                 console.warn('Radar não encontrado em dados_radares');
                 return;
@@ -903,14 +770,16 @@
 
             prepararEdicao(radar);
 
-            document.querySelectorAll('[data-componente]').forEach((card) => {
+            let cards = document.querySelectorAll('[data-componente]');
+            for (let i = 0; i < cards.length; i++) {
+                let card = cards[i];
                 let comp = card.dataset.componente;
                 let atual = radar[comp];
 
                 modalCharts[comp]?.destroy();
                 delete modalCharts[comp];
 
-                if (!temLeitura(atual)) { card.style.display = 'none'; return; }
+                if (!temLeitura(atual)) { card.style.display = 'none'; continue; }
                 card.style.display = '';
 
                 let info = radar.componentes?.[comp] ?? {};
@@ -924,7 +793,7 @@
                 status.className = classeStatus(info.status);
 
                 modalCharts[comp] = criarMeiaRosca(`${comp}-chart-rosca`, atual, CORES[comp]);
-            });
+            }
 
             let series = Object.keys(radar.leituras ?? {})
                 .filter((comp) => Array.isArray(radar.leituras[comp]) && radar.leituras[comp].length > 0)
@@ -941,7 +810,10 @@
         }
 
         function ativarBotao(botao) {
-            document.querySelectorAll('#filtros .button').forEach(b => b.classList.remove('button--activate'));
+            let botoes = document.querySelectorAll('#filtros .button');
+            for (let i = 0; i < botoes.length; i++) {
+                botoes[i].classList.remove('button--activate');
+            }
             if (botao) botao.classList.add('button--activate');
         }
 
@@ -961,13 +833,14 @@
             agendar(() => renderizarRadares(window.dados_radares));
         };
 
-        [['online', 'button-radares-online'], ['alerta', 'button-radares-alerta'], ['offline', 'button-radares-offline']]
-            .forEach(([status, id]) => {
+        let filtrosStatus = [['online', 'button-radares-online'], ['alerta', 'button-radares-alerta'], ['offline', 'button-radares-offline']];
+        for (let i = 0; i < filtrosStatus.length; i++) {
+            let [status, id] = filtrosStatus[i];
                 document.getElementById(id).onclick = (e) => {
                     ativarBotao(e.target);
                     agendar(() => buscarRadar(status, 'status', window.dados_radares));
                 };
-            });
+            }
 
         async function iniciar() {
             montarCardsComponentes();
@@ -1021,13 +894,14 @@
 
                     let leituras = {};
                     let componentes = {};
-                    COMPONENTES.forEach(comp => {
+                    for (let i = 0; i < COMPONENTES.length; i++) {
+                        let comp = COMPONENTES[i];
                         leituras[comp] = valoresDe(brutos[comp]);
                         componentes[comp] = Object.assign({}, brutos[comp] ?? {}, {
                             media: arredondar(mean(leituras[comp])),
                             mediana: arredondar(median(leituras[comp]))
                         });
-                    });
+                    }
 
                     let historico = COMPONENTES.map(c => brutos[c]?.historico).find(Boolean) || [];
 
@@ -1047,7 +921,8 @@
                     };
                 });
 
-                dados.forEach(d => {
+                for (let k = 0; k < dados.length; k++) {
+                    let d = dados[k];
                     let i = window.dados_radares.findIndex(r => Number(r.id) === Number(d.id));
                     if (i >= 0) {
                         let base = window.dados_radares[i];
@@ -1058,7 +933,7 @@
                     } else {
                         window.dados_radares.push(d);
                     }
-                });
+                }
             } catch (err) {
                 console.error('Erro ao carregar leituras da empresa:', err);
             }
@@ -1087,7 +962,15 @@
             }
         }
 
+        function redirecionamentoProcessos(id) {
+            window.location.href = "./dashboard-tecnico-processo.html";
+        }
+
+
         window.addEventListener('load', iniciar);
+
+        montarSidebar(sessionStorage.CARGO)
+
     </script>
 </body>
 

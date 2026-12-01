@@ -176,7 +176,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
-    max-height: 90px;
+    max-height: 130px;
     overflow-y: auto;
     overflow-x: hidden;
 }

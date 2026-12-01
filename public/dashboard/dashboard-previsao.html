@@ -1,289 +1,249 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard do Radar</title>
-  <link rel="stylesheet" href="../css/style-dashboard.css">
-  <link rel="stylesheet" href="../css/previsao.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard do Radar</title>
+    <link rel="stylesheet" href="../css/style-dashboard.css">
+    <link rel="stylesheet" href="../css/previsao.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <script src="./js/utils.js"></script>
+
 </head>
+
 <body>
+    <div class="modal-overlay" id="modal-menu" onclick="if (event.target === this) toggleModal('modal-menu')">
+        <div class="modal-main"></div>
+    </div>
 
-<div class="modal-overlay" id="modal-menu">
-    <div class="modal-main">
-        <div class="wrapper-top">
-            <div class="row row-space-beteween">
-                <img class="logo" src="../assets/icon/LOGO.png" alt="Logo Strong Eye">
-                <span class="modal-overlay-fechar" onclick="toggleModal('modal-menu')">
-                    <i class="fa-solid fa-x"></i>
-                </span>
+    <!-- sidebar -->
+    <div class="sidebar" id="sidebar"></div>
+
+    <div class="main" id="previsaoDashboard" aria-busy="true"
+        style="width: 100%; height: 100vh; min-height: 0; overflow-y: auto; gap: 16px; padding: clamp(12px, 2vw, 24px);">
+
+        <header class="topbar row row-space-beteween" style="align-items: flex-start; flex-wrap: wrap; min-width: 0;">
+            <div>
+                <h1 class="title"
+                    style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 4px;">
+                    <span id="radarTitle">Radar</span>
+                    <span class="pill" id="headerStatus"
+                        style="display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700;">—</span>
+                </h1>
+                <div class="subtitle text" id="radarSubtitle"></div>
+            </div>  
+            <div class="row">
+                <button type="button" class="menu-sidebar button" onclick="toggleModal('modal-menu')"><i class="fa-solid fa-bars"></i>Menu</button>
             </div>
-            <div class="divider"></div>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i>Home</a>
-            <a class="sidebar-label sidebar-label--activate" href="./dashboard-prevencao-componentes.html"><i class="fa-solid fa-chart-simple"></i> Prevenção da utilização de componentes</a>
+        </header>
+
+        <p class="text" id="dashboardLoading" role="status">
+            Carregando dados do radar…
+        </p>
+
+        <div class="text" id="dashboardError" role="alert" hidden>
+            <span id="dashboardErrorMessage"></span>
+            <button class="button button--contorno" id="retryDashboard" type="button">
+                Tentar novamente
+            </button>
         </div>
 
-        <div class="wrapper-bottom">
-            <div class="sidebar-user-row">
-                <i class="fa-solid fa-circle-user sidebar-user-icon"></i>
-                <div class="wrapper">
-                    <span class="text text--bold">Bruna Leal</span>
-                    <span class="text text--light">bruna.leal@strongeye.com</span>
+        <main class="container container--1col container--preencher"
+            style="display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; align-content: start; gap: 12px; flex: 1; min-height: 0;">
+
+            <section class="summary container container--4col" aria-label="Resumo do radar"
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; width: 100%; margin: 0;">
+
+                <div class="metric-card card" style="gap: 4px;">
+                    <span class="metric-label text">Status geral</span>
+                    <span class="metric-value text text--bold" id="overallStatus">—</span>
                 </div>
-                <i class="fa-solid fa-ellipsis-vertical"></i>
-            </div>
-        </div>
-    </div>
-</div>
 
-<!-- sidebar -->
-<div class="sidebar">
-    <div class="wrapper-top">
-        <img src="../assets/icon/LOGO.png" alt="Logo Strong Eye">
-        <div class="divider"></div>
-        <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i>Home</a>
-        <a class="sidebar-label sidebar-label--activate" href="./dashboard-prevencao-componentes.html"><i class="fa-solid fa-chart-simple"></i> Prevenção da utilização de componentes</a>
-    </div>
+                <div class="metric-card card" style="gap: 4px;">
+                    <span class="metric-label text">Em alerta</span>
+                    <span class="metric-value text text--bold" id="alertCount">—</span>
+                </div>
 
-    <div class="wrapper-bottom">
-        <div class="sidebar-user-row">
-            <i class="fa-solid fa-circle-user sidebar-user-icon"></i>
-            <div class="wrapper">
-                <span class="text text--bold" id="span_nome">-</span>
-                <span class="text text--light text--smallest" id="span_email">-</span>
-            </div>
-            <i class="fa-solid fa-ellipsis-vertical"></i>
-        </div>
-    </div>
-</div>
+                <div class="metric-card card" style="gap: 4px;">
+                    <span class="metric-label text">Maior risco</span>
+                    <span class="metric-value text text--bold" id="highestRisk">—</span>
+                    <span class="metric-detail text text--light" id="riskDetail">—</span>
+                </div>
 
-<div class="main" id="previsaoDashboard" aria-busy="true"
-    style="width: 100%; height: 100vh; min-height: 0; overflow-y: auto; gap: 16px; padding: clamp(12px, 2vw, 24px);">
+                <div class="metric-card card" style="gap: 4px;">
+                    <span class="metric-label text" title="Confiabilidade estimada do modelo">Probabilidade de
+                        acerto</span>
+                    <span class="metric-value text text--bold" id="reliability">—</span>
+                    <span class="metric-detail text text--light"
+                        title="Indicador do modelo; a previsão pode errar e não garante acerto.">
+                        Estimativa, não garantia.
+                    </span>
+                </div>
+            </section>
 
-    <header class="topbar row row-space-beteween"
-        style="align-items: flex-start; flex-wrap: wrap; min-width: 0;">
-        <div>
-            <h1 class="title"
-                style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 4px;">
-                <span id="radarTitle">Radar</span>
-                <span class="pill" id="headerStatus"
-                    style="display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700;">—</span>
-            </h1>
-            <div class="subtitle text" id="radarSubtitle"></div>
-        </div>
-    </header>
+            <article class="container container--3col container--preencher"
+                style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; width: 100%; min-height: auto; margin: 0;">
 
-    <p class="text" id="dashboardLoading" role="status">
-        Carregando dados do radar…
-    </p>
+                <div class="wrapper wrapper--coluna"
+                    style="display: grid; grid-template-rows: minmax(240px, 1fr) auto; gap: 12px; min-width: 0; flex: 1 1 290px;">
 
-    <div class="text" id="dashboardError" role="alert" hidden>
-        <span id="dashboardErrorMessage"></span>
-        <button class="button button--contorno" id="retryDashboard" type="button">
-            Tentar novamente
-        </button>
-    </div>
-
-    <main class="container container--1col container--preencher"
-        style="display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; align-content: start; gap: 12px; flex: 1; min-height: 0;">
-
-        <section class="summary container container--4col" aria-label="Resumo do radar"
-            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; width: 100%; margin: 0;">
-
-            <div class="metric-card card" style="gap: 4px;">
-                <span class="metric-label text">Status geral</span>
-                <span class="metric-value text text--bold" id="overallStatus">—</span>
-            </div>
-
-            <div class="metric-card card" style="gap: 4px;">
-                <span class="metric-label text">Em alerta</span>
-                <span class="metric-value text text--bold" id="alertCount">—</span>
-            </div>
-
-            <div class="metric-card card" style="gap: 4px;">
-                <span class="metric-label text">Maior risco</span>
-                <span class="metric-value text text--bold" id="highestRisk">—</span>
-                <span class="metric-detail text text--light" id="riskDetail">—</span>
-            </div>
-
-            <div class="metric-card card" style="gap: 4px;">
-                <span class="metric-label text" title="Confiabilidade estimada do modelo">Probabilidade de acerto</span>
-                <span class="metric-value text text--bold" id="reliability">—</span>
-                <span class="metric-detail text text--light" title="Indicador do modelo; a previsão pode errar e não garante acerto.">
-                    Estimativa, não garantia.
-                </span>
-            </div>
-        </section>
-
-        <article class="container container--3col container--preencher"
-            style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; width: 100%; min-height: auto; margin: 0;">
-
-            <div class="wrapper wrapper--coluna"
-                style="display: grid; grid-template-rows: minmax(240px, 1fr) auto; gap: 12px; min-width: 0; flex: 1 1 290px;">
-
-                <section class="panel card" style="min-height: 0;">
-                    <div class="panel-heading"
-                        style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                        <h2 class="title" style="margin: 0;">
-                            Saúde do radar: atual × prevista
-                        </h2>
-                    </div>
-
-                    <div class="radar-placeholder container-chart" id="radarChartArea"
-                        style="height: clamp(300px, 28vh, 300px); flex: 0 0 auto;">
-                        <canvas id="RadarChart"
-                            aria-label="Gráfico radar de saúde atual e prevista"></canvas>
-                    </div>
-
-                    <p class="chart-note text" id="radarInsight" style="margin: 4px 0 0;">
-                        Aguardando dados de previsão...
-                    </p>
-                </section>
-
-                <section class="weather-card card" id="weatherCard" hidden
-                    style="flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-
-                    <div>
-                        <div class="weather-title title" style="margin-bottom: 6px;">
-                            Resumo do clima previsto
+                    <section class="panel card" style="min-height: 0;">
+                        <div class="panel-heading"
+                            style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                            <h2 class="title" style="margin: 0;">
+                                Saúde do radar: atual × prevista
+                            </h2>
                         </div>
 
-                        <div class="weather-main row" style="align-items: center; gap: 8px;">
-                            <div class="weather-info"
-                                style="display: flex; flex-direction: column; gap: 2px;">
-                                <strong class="text text--bold" id="weatherCondition"></strong>
-                                <span class="text" id="weatherDetails"></span>
+                        <div class="radar-placeholder container-chart" id="radarChartArea"
+                            style="height: clamp(300px, 28vh, 300px); flex: 0 0 auto;">
+                            <canvas id="RadarChart" aria-label="Gráfico radar de saúde atual e prevista"></canvas>
+                        </div>
+
+                        <p class="chart-note text" id="radarInsight" style="margin: 4px 0 0;">
+                            Aguardando dados de previsão...
+                        </p>
+                    </section>
+
+                    <section class="weather-card card" id="weatherCard" hidden
+                        style="flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+
+                        <div>
+                            <div class="weather-title title" style="margin-bottom: 6px;">
+                                Resumo do clima previsto
+                            </div>
+
+                            <div class="weather-main row" style="align-items: center; gap: 8px;">
+                                <div class="weather-info" style="display: flex; flex-direction: column; gap: 2px;">
+                                    <strong class="text text--bold" id="weatherCondition"></strong>
+                                    <span class="text" id="weatherDetails"></span>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="weather-risk"
-                        style="display: flex; flex-direction: row; align-items: center; gap: 10px;">
-                        <strong class="text text--bold" id="weatherRisk" style="font-size: 32px;"></strong>
-                        <span class="text text--light">probabilidade média de chuva</span>
-                    </div>
-                </section>
-            </div>
+                        <div class="weather-risk"
+                            style="display: flex; flex-direction: row; align-items: center; gap: 10px;">
+                            <strong class="text text--bold" id="weatherRisk" style="font-size: 32px;"></strong>
+                            <span class="text text--light">probabilidade média de chuva</span>
+                        </div>
+                    </section>
+                </div>
 
-            <section class="panel detail-panel card card--grande"
-                style="min-width: 0; flex: 2 1 440px;">
+                <section class="panel detail-panel card card--grande" style="min-width: 0; flex: 2 1 440px;">
 
-                <div class="controls row row-space-beteween"
-                    style="flex-wrap: wrap; align-items: center; gap: 8px;">
+                    <div class="controls row row-space-beteween"
+                        style="flex-wrap: wrap; align-items: center; gap: 8px;">
 
-                    <div class="component-controls row" aria-label="Selecionar componente"
-                        style="flex-wrap: wrap; gap: 6px;">
+                        <div class="component-controls row" aria-label="Selecionar componente"
+                            style="flex-wrap: wrap; gap: 6px;">
 
-                        <button class="arrow-btn button button--contorno" id="previousComponent"
-                            title="Componente anterior" style="padding: 6px 10px;">‹</button>
+                            <button class="arrow-btn button button--contorno" id="previousComponent"
+                                title="Componente anterior" style="padding: 6px 10px;">‹</button>
 
-                        <button class="tab-btn button active" data-component="CPU"
-                            style="padding: 6px 10px; white-space: nowrap;">
-                            <i class="dot"></i>CPU
-                        </button>
+                            <button class="tab-btn button active" data-component="CPU"
+                                style="padding: 6px 10px; white-space: nowrap;">
+                                <i class="dot"></i>CPU
+                            </button>
 
-                        <button class="tab-btn button" data-component="RAM"
-                            style="padding: 6px 10px; white-space: nowrap;">
-                            <i class="dot red"></i>RAM
-                        </button>
+                            <button class="tab-btn button" data-component="RAM"
+                                style="padding: 6px 10px; white-space: nowrap;">
+                                <i class="dot red"></i>RAM
+                            </button>
 
-                        <button class="tab-btn button" data-component="Disco"
-                            style="padding: 6px 10px; white-space: nowrap;">
-                            <i class="dot blue"></i>Disco
-                        </button>
+                            <button class="tab-btn button" data-component="Disco"
+                                style="padding: 6px 10px; white-space: nowrap;">
+                                <i class="dot blue"></i>Disco
+                            </button>
 
-                        <button class="arrow-btn button button--contorno" id="nextComponent"
-                            title="Próximo componente" style="padding: 6px 10px;">›</button>
-                    </div>
+                            <button class="arrow-btn button button--contorno" id="nextComponent"
+                                title="Próximo componente" style="padding: 6px 10px;">›</button>
+                        </div>
 
-                    <div class="period-controls row" aria-label="Selecionar período"
-                        style="flex-wrap: wrap; gap: 6px;">
+                        <div class="period-controls row" aria-label="Selecionar período"
+                            style="flex-wrap: wrap; gap: 6px;">
 
-                        <button class="period-btn button active" data-period="7 d"
-                            style="padding: 6px 10px;">7 d</button>
+                            <button class="period-btn button active" data-period="7 d" style="padding: 6px 10px;">7
+                                d</button>
 
-                        <button class="period-btn button" data-period="14 d"
-                            style="padding: 6px 10px;">14 d</button>
+                            <button class="period-btn button" data-period="14 d" style="padding: 6px 10px;">14
+                                d</button>
 
-                        <!-- <button class="period-btn button" data-period="30 d"
+                            <!-- <button class="period-btn button" data-period="30 d"
                             style="padding: 6px 10px;">30 d</button> -->
-                    </div>
-                </div>
-
-                <p class="text text--light" id="periodDataNotice" role="status" hidden></p>
-
-                <div class="panel-heading"
-                    style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-
-                    <h2 class="detail-title title" id="detailTitle" style="margin: 0;">
-                        CPU · leituras recentes e previsão
-                    </h2>
-
-                    <div class="status-pills"
-                        style="display: flex; flex-wrap: wrap; gap: 6px;">
-
-                        <span class="pill" id="componentStatus"
-                            style="display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700;">—</span>
-
-                        <span class="pill" id="confidenceStatus"
-                            style="display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700;">
-                            Confiabilidade —
-                        </span>
-                    </div>
-                </div>
-
-                <div class="stats-grid row"
-                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 85px), 1fr)); gap: 8px;">
-
-                    <div class="stat wrapper"
-                        style="gap: 4px; padding: 8px; border-radius: var(--radius-sm); background: var(--color-bg);">
-                        <span class="text">Atual</span>
-                        <strong class="text text--bold" id="currentValue">—</strong>
+                        </div>
                     </div>
 
-                    <div class="stat wrapper"
-                        style="gap: 4px; padding: 8px; border-radius: var(--radius-sm); background: var(--color-bg);">
-                        <span class="text">Média prevista</span>
-                        <strong class="text text--bold" id="averageValue">—</strong>
+                    <p class="text text--light" id="periodDataNotice" role="status" hidden></p>
+
+                    <div class="panel-heading"
+                        style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+
+                        <h2 class="detail-title title" id="detailTitle" style="margin: 0;">
+                            CPU · leituras recentes e previsão
+                        </h2>
+
+                        <div class="status-pills" style="display: flex; flex-wrap: wrap; gap: 6px;">
+
+                            <span class="pill" id="componentStatus"
+                                style="display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700;">—</span>
+
+                            <span class="pill" id="confidenceStatus"
+                                style="display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700;">
+                                Confiabilidade —
+                            </span>
+                        </div>
                     </div>
 
-                    <div class="stat wrapper"
-                        style="gap: 4px; padding: 8px; border-radius: var(--radius-sm); background: var(--color-bg);">
-                        <span class="text">Maior prevista</span>
-                        <strong class="text text--bold" id="maxValue">—</strong>
-                    </div>
+                    <div class="stats-grid row"
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 85px), 1fr)); gap: 8px;">
 
-                    <div class="stat wrapper"
-                        style="gap: 4px; padding: 8px; border-radius: var(--radius-sm); background: var(--color-bg);">
-                        <span class="text">Menor prevista</span>
-                        <strong class="text text--bold" id="minValue">—</strong>
-                    </div>
+                        <div class="stat wrapper"
+                            style="gap: 4px; padding: 8px; border-radius: var(--radius-sm); background: var(--color-bg);">
+                            <span class="text">Atual</span>
+                            <strong class="text text--bold" id="currentValue">—</strong>
+                        </div>
 
-                    <div class="stat wrapper"
-                        style="gap: 4px; padding: 8px; border-radius: var(--radius-sm); background: var(--color-bg);">
-                        <span class="text" id="toLimitLabel">Falta até o alerta</span>
-                        <strong class="text text--bold" id="toLimit">—</strong>
-                    </div>
+                        <div class="stat wrapper"
+                            style="gap: 4px; padding: 8px; border-radius: var(--radius-sm); background: var(--color-bg);">
+                            <span class="text">Média prevista</span>
+                            <strong class="text text--bold" id="averageValue">—</strong>
+                        </div>
 
-                    <!-- <div class="stat wrapper"
+                        <div class="stat wrapper"
+                            style="gap: 4px; padding: 8px; border-radius: var(--radius-sm); background: var(--color-bg);">
+                            <span class="text">Maior prevista</span>
+                            <strong class="text text--bold" id="maxValue">—</strong>
+                        </div>
+
+                        <div class="stat wrapper"
+                            style="gap: 4px; padding: 8px; border-radius: var(--radius-sm); background: var(--color-bg);">
+                            <span class="text">Menor prevista</span>
+                            <strong class="text text--bold" id="minValue">—</strong>
+                        </div>
+
+                        <div class="stat wrapper"
+                            style="gap: 4px; padding: 8px; border-radius: var(--radius-sm); background: var(--color-bg);">
+                            <span class="text" id="toLimitLabel">Falta até o alerta</span>
+                            <strong class="text text--bold" id="toLimit">—</strong>
+                        </div>
+
+                        <!-- <div class="stat wrapper"
                         style="gap: 4px; padding: 8px; border-radius: var(--radius-sm); background: var(--color-bg);">
                         <span class="text">Previsão de cruzamento</span>
                         <strong class="text text--bold" id="timeToLimit">—</strong>
                     </div> -->
-                </div>
-
-                <div class="detail-content row" style="display: flex; flex: 1; min-height: 0;">
-                    <div class="container-chart">
-                        <canvas id="PrevisaoChart"
-                            aria-label="Gráfico previsão do componente"></canvas>
                     </div>
-                </div>
-            </section>
-        </article>
 
-        <!--
+                    <div class="detail-content row" style="display: flex; flex: 1; min-height: 0;">
+                        <div class="container-chart">
+                            <canvas id="PrevisaoChart" aria-label="Gráfico previsão do componente"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </article>
+
+            <!--
         <section class="technicians card" style="min-width: 0;">
             <h2 class="title" style="margin: 0 0 8px;">Técnicos recomendados</h2>
             <div style="width: 100%; overflow-x: auto;">
@@ -306,14 +266,18 @@
             </div>
         </section>
         -->
-    </main>
-</div>
+        </main>
+    </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="js/script_conta.js"></script>
-<script src="./js/dashboard-previsao.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/script_conta.js"></script>
+    <script src="./js/dashboard-previsao.js"></script>
 
 </body>
+<script>
+    montarSidebar(sessionStorage.CARGO)
+</script>
+
 </html>

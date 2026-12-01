@@ -7,64 +7,41 @@
     <title>Dashboard - Exemplo</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <link rel="stylesheet" href="../css/style-dashboard-processo.css">
+    <link rel="stylesheet" href="../css/style-animation.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="./js/utils.js"></script>
 
+    <style>
+        #modal_processo {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 260px;
+            width: auto;
+            height: auto;
+        }
+
+        .flex-1 {
+            flex: 1;
+        }
+
+        @media (max-width: 1070px) {
+            #modal_processo {
+                left: 0;
+            }
+        }
+    </style>
 </head>
 
 <body onload="pegarLambda()">
     <!-- menu para mobile !NÃO ALTERAR! -->
-    <div class="modal-overlay" id="modal-menu">
-        <div class="modal-main">
-            <div class="wrapper-top">
-                <div class="row row-space-beteween">
-                    <img class="logo" src="../assets/icon/LOGO.png" alt="">
-                    <span class="modal-overlay-fechar" onclick="toggleModal('modal-menu')"><i
-                            class="fa-solid fa-x"></i></span>
-                </div>
-                <div class="divider"></div>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i>Home</a>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
-                <a class="sidebar-label sidebar-label-activate" href=""><i
-                        class="fa-solid fa-layer-group"></i>Gerenciamento de Radares</a>
-                <a class="sidebar-label" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
-            </div>
-
-            <div class="wrapper-bottom">
-                <div class="sidebar-user-row">
-                    <i class="fa-solid fa-circle-user sidebar-user-icon"></i>
-                    <div class="wrapper">
-                        <span class="text text--bold">Bruna Leal</span>
-                        <span class="text text--light">bruna.leal@strongeye.com</span>
-                    </div>
-                    <i class="fa-solid fa-ellipsis-vertical"></i>
-                </div>
-            </div>
-        </div>
+    <div class="modal-overlay" id="modal-menu" onclick="if (event.target === this) toggleModal('modal-menu')">
+        <div class="modal-main"></div>
     </div>
 
     <!-- sidebar para desktop !NÃO ALTERAR! -->
-    <div class="sidebar">
-        <div class="wrapper-top">
-            <img src="../assets/icon/LOGO.png">
-            <div class="divider"></div>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-house"></i>Home</a>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-users"></i> Cadastro de Membros</a>
-            <a class="sidebar-label sidebar-label--activate" href=""><i class="fa-solid fa-layer-group"></i>
-                Gerenciamento de Radares</a>
-            <a class="sidebar-label" href=""><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
-        </div>
-
-        <div class="wrapper-bottom">
-            <div class="sidebar-user-row">
-                <i class="fa-solid fa-circle-user sidebar-user-icon"></i>
-                <div class="wrapper">
-                    <span class="text text--bold">Bruna Leal</span>
-                    <span class="text text--light text--smallest">bruna.leal@strongeye.com</span>
-                </div>
-                <i class="fa-solid fa-ellipsis-vertical"></i>
-            </div>
-        </div>
-    </div>
+    <div class="sidebar" id="sidebar"></div>
 
     <!-- estrutura para modais, você deve passar a função de toggleModal com o id do overlay no botão ou lugar que você quer que abra -->
     <div class="modal-overlay" id="modal-personalizado">
@@ -74,7 +51,7 @@
         </div>
     </div>
 
-    <div class="modal-overlay" id="modal_processo">
+    <div class="modal-overlay modal-overlay--centro" id="modal_processo">
         <!-- <div class="modal-main">
             <div class="container container--2col">
                 <div class="card card--escuro">
@@ -95,8 +72,17 @@
     <!-- <div class="modal-main modal-main--escuro">  -->
     <!-- ^^^ versão para ter barra de rolagem na dash! só descomentar a linha de cima e comentar a linha de baixo, cuidado que adicionar itens demais sem barra de rolagem quebra tudo^^^ -->
     <div class="main">
+
         <div class="row row-space-beteween">
-            <span class="title">Processos do Embarcado</span>
+            <div class="grupo-titulo">
+                <span class="title">Processos do Embarcado</span>
+            </div>
+            <div class="row">
+                <button type="button" class="menu-sidebar button" onclick="toggleModal('modal-menu')"><i class="fa-solid fa-bars"></i>Menu</button>
+            </div>
+        </div>
+
+        <div class="row row-space-beteween">
 
             <div class="row">
                 <!-- elementos de input e select personalizado, deve estar exatamente dessa forma para ficar conforme esperado -->
@@ -129,7 +115,7 @@
                 <span class="title">Proc. ativos</span>
                 <!-- <span class="text">class="container container--4col"</span> -->
                 <div id="sp_qtdProcesso" class="text text--bold "></div>
-                
+
             </div>
 
             <div class="card">
@@ -153,18 +139,18 @@
 
         <div class="container container--4col container--preencher">
             <div class="card card--grande">
-                <span class="title">Histórico Processo/Thread</span>
+                <span class="title">Processo/Thread da Última Hora</span>
                 <!-- <span class="text text--light">class="card card--grande"</span> -->
                 <div class="container-chart"><canvas id="leituras-chart-linha"></canvas></div>
 
             </div>
 
             <div class="card">
-                <span class="title">Maiores Processos</span>
+                <span class="title">Top 05 Proc. x Thread</span>
                 <!-- <span class="text text--light"><- Submisso ao card--grande</span> -->
-                        <div class="container-chart"><canvas id="causas-chart-bar"></canvas></div>
+                <div class="container-chart"><canvas id="causas-chart-bar"></canvas></div>
 
-                        <!-- <span class="title">Grafico secundário</span>
+                <!-- <span class="title">Grafico secundário</span>
                 <span class="text text--light"><- Submisso ao card--grande</span>
                         <div class="container-chart"><canvas id="causas-chart-rosca"></canvas></div>
                  -->
@@ -227,49 +213,60 @@
         //     }
 
         var client;
-        
-        function toggleModalFechar(id){
-             document.getElementById(id).classList.remove("aberto");
+
+        function toggleModalFechar(id) {
+            document.getElementById(id).classList.remove("aberto");
         }
 
-        function toggleModal(id,j) {
+        function toggleModal(id, j) {
             document.getElementById(id).classList.toggle("aberto");
 
 
-            
-                            criacao = client["processos"]["30_PROCESSOS"][j]["criacao"];
-                            if(criacao == null){
-                                criacao = "Desconhecido"
-                            }
-                            t = client["processos"]["30_PROCESSOS"][j]["threads"];
 
-                            p = client["processos"]["30_PROCESSOS"][j]["pid"]  
+            criacao = client["processos"]["30_PROCESSOS"][j]["criacao"];
+            if (criacao == null) {
+                criacao = "Desconhecido"
+            }
+            t = client["processos"]["30_PROCESSOS"][j]["threads"];
 
-                            porcentagem = (t / client["processos"]["TOTAL_THREADS"]) * 100;  
-                            
-                            modal_processo.innerHTML=`
-                              <div class="modal-main">
-                               <button onclick="toggleModalFechar('modal_processo')" class="button button--danger hv-inverter"><i class="fa-solid fa-x"></i></button>
-                                <div class="container container--1col">
-                                <div class="card card--escuro">
-                                    <span class="title">PID: <span class ="title" style = "color: white;">${p}</span> </span>
-                                    <span class="text"></span>
+            p = client["processos"]["30_PROCESSOS"][j]["pid"]
+
+            nome = client["processos"]["30_PROCESSOS"][j]["nome"];
+
+            porcentagem = (t / client["processos"]["TOTAL_THREADS"]) * 100;
+
+            modal_processo.innerHTML = `
+                                <div class="card modal-card">
+                                    <span class="title">Processo: ${nome}</span>
+
+                                    <div class="divider"></div>
+
+                                    <div class="row row-space-beteween">
+                                        <span class="text">PID:</span>
+                                        <span class="text text--bold">${p}</span>
+                                    </div>
+
+                                    <div class="row row-space-beteween">
+                                        <span class="text">Iniciado:</span>
+                                        <span class="text text--bold">${criacao}</span>
+                                    </div>
+
+                                    <div class="row row-space-beteween">
+                                        <span class="text">Threads:</span>
+                                        <span class="text text--bold">${t}</span>
+                                    </div>
+
+                                    <div class="row row-space-beteween">
+                                        <span class="text">% de threads ao todo:</span>
+                                        <span class="text text--bold">${porcentagem.toFixed(2)}%</span>
+                                    </div>
+
+                                    <div class="row">
+                                        <button type="button" onclick="toggleModalFechar('modal_processo')" class="button button--danger hv-inverter flex-1">
+                                            <i class="fa-solid fa-x"></i> Fechar
+                                        </button>
+                                    </div>
                                 </div>
-                                <div class="card card--escuro">
-                                    <span class="title">iniciado: <span class ="title" style = "color: white;">${criacao}</span></span>
-                                    
-                                </div>
-                                <div class="card card--escuro">
-                                    <span class="title">thread: <span class ="title" style = "color: white;">${t}</span> </span>
-                                    <span class="text"></span>
-                                </div>
-                                 <div class="card card--escuro">
-                                    <span class="title">Porcentagem de Utilização: <span class ="title" style = "color: white;">${porcentagem.toFixed(2)}%</span> </span>
-                                    <span class="text"></span>
-                                </div>
-                            </div>
-                                                        
-                        </div>
                             `
 
         }
@@ -277,76 +274,76 @@
 
         function criarProcesso() {
 
-            
 
-                            for (let j = 0; j < client["processos"]["30_PROCESSOS"].length; j++) {
-                                    lista.innerHTML += ` 
+
+            for (let j = 0; j < client["processos"]["30_PROCESSOS"].length; j++) {
+                lista.innerHTML += ` 
                                 <button class="button button--activate hv-elevar button-al" onclick="toggleModal('modal_processo',${j})">
                                 <div>
                                 <span>Processo: ${client["processos"]["30_PROCESSOS"][j]["nome"]} </span>
                                 </div>
                                 </button>
                                 `
-                                }
-                        
+            }
+
 
         }
 
         function zombi() {
 
             sp_zombi.innerHTML = client["processos"]["PROCESSOS_ZUMBI"]
-                      
+
         }
 
         function totalProcessos() {
 
-            
+
             // b1
-            
+
             let qtdTotal = client["processos"]["HISTORICO"].length
             let xy = 0;
             let x2 = 0;
-            
+
             let t1 = client["processos"]["HISTORICO"][0]["horario"].substring(14)
-            let t2 = t1.replace(":","")
+            let t2 = t1.replace(":", "")
             let t3 = t2.slice(0, -2)
             let tm = parseInt(t3, 10)
-            
+
             let th1 = client["processos"]["HISTORICO"][0]["horario"].substring(11)
-            let th2 = th1.replace(":","")
+            let th2 = th1.replace(":", "")
             let th3 = th2.slice(0, -5)
             let th = parseInt(th3, 10)
 
             let tInicial = th * 60 + tm
 
-            
-            
-            let auxx22 = 0;
-            
-            for(let i = 0; i<client["processos"]["HISTORICO"].length; i++){
 
-               let tempoM1 = client["processos"]["HISTORICO"][i]["horario"].substring(14)
-               let tempoM2 = tempoM1.replace(":","")
-               let tempoM3 = tempoM2.slice(0, -2)
-               let tempoM4 = parseInt(tempoM3, 10)
-                
-               let tempoH1 = client["processos"]["HISTORICO"][i]["horario"].substring(11)
-                let tempoH2 = tempoH1.replace(":","")
+
+            let auxx22 = 0;
+
+            for (let i = 0; i < client["processos"]["HISTORICO"].length; i++) {
+
+                let tempoM1 = client["processos"]["HISTORICO"][i]["horario"].substring(14)
+                let tempoM2 = tempoM1.replace(":", "")
+                let tempoM3 = tempoM2.slice(0, -2)
+                let tempoM4 = parseInt(tempoM3, 10)
+
+                let tempoH1 = client["processos"]["HISTORICO"][i]["horario"].substring(11)
+                let tempoH2 = tempoH1.replace(":", "")
                 let tempoH3 = tempoH2.slice(0, -5)
                 let tempoH4 = parseInt(tempoH3, 10)
 
-               let tempoR = tempoH4 * 60 + tempoM4;
-               let tempoF = tempoR - tInicial   
-            
-               console.log(tempoF)
-                console.log("Minutos"+tempoM4)
-                console.log("horas"+tempoH4)
-               let m = tempoF * client["processos"]["HISTORICO"][i]["total_processos"]
+                let tempoR = tempoH4 * 60 + tempoM4;
+                let tempoF = tempoR - tInicial
+
+                console.log(tempoF)
+                console.log("Minutos" + tempoM4)
+                console.log("horas" + tempoH4)
+                let m = tempoF * client["processos"]["HISTORICO"][i]["total_processos"]
                 xy += m;
 
                 let quadrado = tempoF * tempoF;
 
-                x2+=quadrado;
+                x2 += quadrado;
 
                 auxx22 += tempoF;
 
@@ -356,36 +353,36 @@
 
             let somaProcesso = 0
 
-            for(let i = 0; i<client["processos"]["HISTORICO"].length; i++){
+            for (let i = 0; i < client["processos"]["HISTORICO"].length; i++) {
 
-                somaProcesso+= client["processos"]["HISTORICO"][i]["total_processos"];
-                
+                somaProcesso += client["processos"]["HISTORICO"][i]["total_processos"];
+
             }
-            
+
             let somaTempo = 0
-            for(let i = 0; i<client["processos"]["HISTORICO"].length; i++){
-                
+            for (let i = 0; i < client["processos"]["HISTORICO"].length; i++) {
+
                 let tempoM1 = client["processos"]["HISTORICO"][i]["horario"].substring(14)
-               let tempoM2 = tempoM1.replace(":","")
-               let tempoM3 = tempoM2.slice(0, -2)
-               let tempoM4 = parseInt(tempoM3, 10)
-                console.log("Minutos"+tempoM4)
-            
-               let tempoH1 = client["processos"]["HISTORICO"][i]["horario"].substring(11)
-                let tempoH2 = tempoH1.replace(":","")
+                let tempoM2 = tempoM1.replace(":", "")
+                let tempoM3 = tempoM2.slice(0, -2)
+                let tempoM4 = parseInt(tempoM3, 10)
+                console.log("Minutos" + tempoM4)
+
+                let tempoH1 = client["processos"]["HISTORICO"][i]["horario"].substring(11)
+                let tempoH2 = tempoH1.replace(":", "")
                 let tempoH3 = tempoH2.slice(0, -5)
                 let tempoH4 = parseInt(tempoH3, 10)
-                console.log("HORA1S: "+tempoH1)
-                console.log("HORA2S: "+tempoH2)
-                console.log("HORA3S: "+tempoH3)
-                console.log("HORA4S: "+tempoH4)
-    
-               let tempoR = (tempoH4 * 60) + tempoM4;
-               let tempoF =  tempoR  - tInicial  
-                console.log(tempoF)
-                somaTempo+= tempoF;
+                console.log("HORA1S: " + tempoH1)
+                console.log("HORA2S: " + tempoH2)
+                console.log("HORA3S: " + tempoH3)
+                console.log("HORA4S: " + tempoH4)
 
-            
+                let tempoR = (tempoH4 * 60) + tempoM4;
+                let tempoF = tempoR - tInicial
+                console.log(tempoF)
+                somaTempo += tempoF;
+
+
             }
 
 
@@ -394,9 +391,9 @@
             let xxy = somaProcesso * somaTempo
             let x2F = qtdTotal * x2;
 
-            let b1 = (xyF - xxy)/ (x2F - x22)
-            
-            
+            let b1 = (xyF - xxy) / (x2F - x22)
+
+
 
 
             //b0
@@ -404,31 +401,31 @@
             let b0 = (somaProcesso - (b1 * somaTempo)) / qtdTotal;
 
 
-                let tM01 = client["processos"]["HISTORICO"][client["processos"]["HISTORICO"].length - 1]["horario"].substring(14)
-               let tM02 = tM01.replace(":","")
-               let tM03 = tM02.slice(0, -2)
-               let tM04 = parseInt(tM03, 10)
+            let tM01 = client["processos"]["HISTORICO"][client["processos"]["HISTORICO"].length - 1]["horario"].substring(14)
+            let tM02 = tM01.replace(":", "")
+            let tM03 = tM02.slice(0, -2)
+            let tM04 = parseInt(tM03, 10)
 
-               let tH01 = client["processos"]["HISTORICO"][client["processos"]["HISTORICO"].length - 1]["horario"].substring(11)
-                let tH02 = tH01.replace(":","")
-                let tH03 = tH02.slice(0, -5)
-                let tH04 = parseInt(tH03, 10)
+            let tH01 = client["processos"]["HISTORICO"][client["processos"]["HISTORICO"].length - 1]["horario"].substring(11)
+            let tH02 = tH01.replace(":", "")
+            let tH03 = tH02.slice(0, -5)
+            let tH04 = parseInt(tH03, 10)
 
-               let tR = tH04 * 60 + tM04;
-               let tF = tR - tInicial   
+            let tR = tH04 * 60 + tM04;
+            let tF = tR - tInicial
 
-            let x = tF + 5 ;
-            let y = b0 + (b1*x)
+            let x = tF + 5;
+            let y = b0 + (b1 * x)
 
             console.log(y.toFixed(0))
 
-            
-            if(y > client["processos"]["TOTAL_PROCESSOS"]){
-                
-                sp_qtdProcesso.innerHTML = `<div class="text text--bold"> ${client["processos"]["TOTAL_PROCESSOS"]} <i class="fa-solid fa-arrow-trend-up"></i> </div>`
-                
 
-            }else{
+            if (y > client["processos"]["TOTAL_PROCESSOS"]) {
+
+                sp_qtdProcesso.innerHTML = `<div class="text text--bold"> ${client["processos"]["TOTAL_PROCESSOS"]} <i class="fa-solid fa-arrow-trend-up"></i> </div>`
+
+
+            } else {
                 sp_qtdProcesso.innerHTML = `<div class="text text--bold"> ${client["processos"]["TOTAL_PROCESSOS"]}  <i class="fa-solid fa-arrow-trend-down"></i></div>`
             }
 
@@ -436,52 +433,52 @@
         }
         function totalThreads() {
 
-            
+
 
             let qtdTotal = client["processos"]["HISTORICO"].length
             let xy = 0;
             let x2 = 0;
-            
+
             let t1 = client["processos"]["HISTORICO"][0]["horario"].substring(14)
-            let t2 = t1.replace(":","")
+            let t2 = t1.replace(":", "")
             let t3 = t2.slice(0, -2)
             let tm = parseInt(t3, 10)
-            
+
             let th1 = client["processos"]["HISTORICO"][0]["horario"].substring(11)
-            let th2 = th1.replace(":","")
+            let th2 = th1.replace(":", "")
             let th3 = th2.slice(0, -5)
             let th = parseInt(th3, 10)
 
             let tInicial = th * 60 + tm
 
-            
-            
-            let auxx22 = 0;
-            
-            for(let i = 0; i<client["processos"]["HISTORICO"].length; i++){
 
-               let tempoM1 = client["processos"]["HISTORICO"][i]["horario"].substring(14)
-               let tempoM2 = tempoM1.replace(":","")
-               let tempoM3 = tempoM2.slice(0, -2)
-               let tempoM4 = parseInt(tempoM3, 10)
-                
-               let tempoH1 = client["processos"]["HISTORICO"][i]["horario"].substring(11)
-                let tempoH2 = tempoH1.replace(":","")
+
+            let auxx22 = 0;
+
+            for (let i = 0; i < client["processos"]["HISTORICO"].length; i++) {
+
+                let tempoM1 = client["processos"]["HISTORICO"][i]["horario"].substring(14)
+                let tempoM2 = tempoM1.replace(":", "")
+                let tempoM3 = tempoM2.slice(0, -2)
+                let tempoM4 = parseInt(tempoM3, 10)
+
+                let tempoH1 = client["processos"]["HISTORICO"][i]["horario"].substring(11)
+                let tempoH2 = tempoH1.replace(":", "")
                 let tempoH3 = tempoH2.slice(0, -5)
                 let tempoH4 = parseInt(tempoH3, 10)
 
-               let tempoR = tempoH4 * 60 + tempoM4;
-               let tempoF = tempoR - tInicial   
-            
-               console.log(tempoF)
-                console.log("Minutos"+tempoM4)
-                console.log("horas"+tempoH4)
-               let m = tempoF * client["processos"]["HISTORICO"][i]["total_threads"]
+                let tempoR = tempoH4 * 60 + tempoM4;
+                let tempoF = tempoR - tInicial
+
+                console.log(tempoF)
+                console.log("Minutos" + tempoM4)
+                console.log("horas" + tempoH4)
+                let m = tempoF * client["processos"]["HISTORICO"][i]["total_threads"]
                 xy += m;
 
                 let quadrado = tempoF * tempoF;
 
-                x2+=quadrado;
+                x2 += quadrado;
 
                 auxx22 += tempoF;
 
@@ -491,36 +488,36 @@
 
             let somaThreads = 0
 
-            for(let i = 0; i<client["processos"]["HISTORICO"].length; i++){
+            for (let i = 0; i < client["processos"]["HISTORICO"].length; i++) {
 
-                somaThreads+= client["processos"]["HISTORICO"][i]["total_threads"];
-                
+                somaThreads += client["processos"]["HISTORICO"][i]["total_threads"];
+
             }
-            
+
             let somaTempo = 0
-            for(let i = 0; i<client["processos"]["HISTORICO"].length; i++){
-                
+            for (let i = 0; i < client["processos"]["HISTORICO"].length; i++) {
+
                 let tempoM1 = client["processos"]["HISTORICO"][i]["horario"].substring(14)
-               let tempoM2 = tempoM1.replace(":","")
-               let tempoM3 = tempoM2.slice(0, -2)
-               let tempoM4 = parseInt(tempoM3, 10)
-                console.log("Minutos"+tempoM4)
-            
-               let tempoH1 = client["processos"]["HISTORICO"][i]["horario"].substring(11)
-                let tempoH2 = tempoH1.replace(":","")
+                let tempoM2 = tempoM1.replace(":", "")
+                let tempoM3 = tempoM2.slice(0, -2)
+                let tempoM4 = parseInt(tempoM3, 10)
+                console.log("Minutos" + tempoM4)
+
+                let tempoH1 = client["processos"]["HISTORICO"][i]["horario"].substring(11)
+                let tempoH2 = tempoH1.replace(":", "")
                 let tempoH3 = tempoH2.slice(0, -5)
                 let tempoH4 = parseInt(tempoH3, 10)
-                console.log("HORA1S: "+tempoH1)
-                console.log("HORA2S: "+tempoH2)
-                console.log("HORA3S: "+tempoH3)
-                console.log("HORA4S: "+tempoH4)
-    
-               let tempoR = (tempoH4 * 60) + tempoM4;
-               let tempoF =  tempoR  - tInicial  
-                console.log(tempoF)
-                somaTempo+= tempoF;
+                console.log("HORA1S: " + tempoH1)
+                console.log("HORA2S: " + tempoH2)
+                console.log("HORA3S: " + tempoH3)
+                console.log("HORA4S: " + tempoH4)
 
-            
+                let tempoR = (tempoH4 * 60) + tempoM4;
+                let tempoF = tempoR - tInicial
+                console.log(tempoF)
+                somaTempo += tempoF;
+
+
             }
 
 
@@ -529,9 +526,9 @@
             let xxy = somaThreads * somaTempo
             let x2F = qtdTotal * x2;
 
-            let b1 = (xyF - xxy)/ (x2F - x22)
-            
-            
+            let b1 = (xyF - xxy) / (x2F - x22)
+
+
 
 
             //b0
@@ -539,31 +536,31 @@
             let b0 = (somaThreads - (b1 * somaTempo)) / qtdTotal;
 
 
-                let tM01 = client["processos"]["HISTORICO"][client["processos"]["HISTORICO"].length - 1]["horario"].substring(14)
-               let tM02 = tM01.replace(":","")
-               let tM03 = tM02.slice(0, -2)
-               let tM04 = parseInt(tM03, 10)
+            let tM01 = client["processos"]["HISTORICO"][client["processos"]["HISTORICO"].length - 1]["horario"].substring(14)
+            let tM02 = tM01.replace(":", "")
+            let tM03 = tM02.slice(0, -2)
+            let tM04 = parseInt(tM03, 10)
 
-               let tH01 = client["processos"]["HISTORICO"][client["processos"]["HISTORICO"].length - 1]["horario"].substring(11)
-                let tH02 = tH01.replace(":","")
-                let tH03 = tH02.slice(0, -5)
-                let tH04 = parseInt(tH03, 10)
+            let tH01 = client["processos"]["HISTORICO"][client["processos"]["HISTORICO"].length - 1]["horario"].substring(11)
+            let tH02 = tH01.replace(":", "")
+            let tH03 = tH02.slice(0, -5)
+            let tH04 = parseInt(tH03, 10)
 
-               let tR = tH04 * 60 + tM04;
-               let tF = tR - tInicial   
+            let tR = tH04 * 60 + tM04;
+            let tF = tR - tInicial
 
-            let x = tF + 5 ;
-            let y = b0 + (b1*x)
+            let x = tF + 5;
+            let y = b0 + (b1 * x)
 
             console.log(y.toFixed(0))
 
 
-             if(y > client["processos"]["TOTAL_THREADS"]){
-                
-                sp_thread.innerHTML = `<div class="text text--bold"> ${client["processos"]["TOTAL_THREADS"]} <i class="fa-solid fa-arrow-trend-up"></i> </div>`
-                
+            if (y > client["processos"]["TOTAL_THREADS"]) {
 
-            }else{
+                sp_thread.innerHTML = `<div class="text text--bold"> ${client["processos"]["TOTAL_THREADS"]} <i class="fa-solid fa-arrow-trend-up"></i> </div>`
+
+
+            } else {
                 sp_thread.innerHTML = `<div class="text text--bold"> ${client["processos"]["TOTAL_THREADS"]}  <i class="fa-solid fa-arrow-trend-down"></i></div>`
             }
 
@@ -575,8 +572,8 @@
             threads = [];
             hora = [];
 
-            
-            for(let i = 0; i<client["processos"]["HISTORICO"].length; i++){
+
+            for (let i = 0; i < client["processos"]["HISTORICO"].length; i++) {
                 horaCerta = client["processos"]["HISTORICO"][i]["horario"].substring(11);
                 processo.push(client["processos"]["HISTORICO"][i]["total_processos"])
                 threads.push(client["processos"]["HISTORICO"][i]["total_threads"])
@@ -585,11 +582,11 @@
             }
 
             const g = Chart.getChart("leituras-chart-linha")
-            if(g){
+            if (g) {
                 g.destroy();
             }
 
-            
+
 
             criarLinhasMultiplas2Eixos(
                 "leituras-chart-linha",
@@ -601,7 +598,7 @@
             );
 
 
-                     
+
             console.log(processo)
             console.log(threads)
             console.log(hora)
@@ -676,7 +673,7 @@
                 }
             });
 
-            
+
 
             return chart;
         }
@@ -787,7 +784,7 @@
 
 
 
-           
+
             processos.push(client["processos"]["30_PROCESSOS"][0]["nome"])
             processos.push(client["processos"]["30_PROCESSOS"][1]["nome"])
             processos.push(client["processos"]["30_PROCESSOS"][2]["nome"])
@@ -801,7 +798,7 @@
 
             const b = Chart.getChart("causas-chart-bar")
 
-            if(b){
+            if (b) {
                 b.destroy();
             }
 
@@ -811,17 +808,17 @@
                 thread,
                 ['#1578FA', '#40C84F', '#F5A524', '#C84042']
             );
-                      
+
             console.log(processo)
             console.log(threads)
 
 
         }
 
-       function pegarLambda(){
-            // idEmpresa = sessionStorage.ID_EMPRESA
-            idRadar = 1;
-            fetch("https://hinb3hr6sb.execute-api.us-east-1.amazonaws.com/empresas/1/leitura", {
+        function pegarLambda() {
+            let idEmpresa = sessionStorage.ID_EMPRESA;
+            let idRadar = sessionStorage.RADAR_ID;
+            fetch(`https://hinb3hr6sb.execute-api.us-east-1.amazonaws.com/empresas/${idEmpresa}/leitura`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json"
@@ -831,13 +828,13 @@
                     if (resposta.ok) {
                         resposta.json().then(function (respostafinal) {
                             console.log(respostafinal);
-                            for(let i  = 0; i < respostafinal["dados"].length; i++){
-                                if(respostafinal["dados"][i]["id_radar"]==idRadar){
+                            for (let i = 0; i < respostafinal["dados"].length; i++) {
+                                if (respostafinal["dados"][i]["id_radar"] == idRadar) {
                                     client = respostafinal["dados"][i]
                                 }
-                            }         
+                            }
                             console.log(client);
-                            
+
                             criarProcesso()
                             zombi()
                             totalProcessos()
@@ -851,11 +848,11 @@
                     console.log(`#ERRO: ${resposta}`);
                 });
 
-                
 
-                // setTimeout(() => {
-                // pegarLambda()
-                // }, 300000);
+
+            // setTimeout(() => {
+            // pegarLambda()
+            // }, 300000);
 
         }
 
@@ -946,8 +943,8 @@
         }
 
         // criarLinhaSimples("leituras-chart-Progresso",);
-        
 
+        montarSidebar(sessionStorage.CARGO)
     </script>
 </body>
 
